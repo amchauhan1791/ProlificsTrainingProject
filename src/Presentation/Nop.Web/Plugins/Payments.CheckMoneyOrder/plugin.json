@@ -1,0 +1,18 @@
+﻿{
+  "Group": "Payment methods",
+  "FriendlyName": "Check / Money Order",
+  "SupportedVersions": [
+    "4.70"
+  ],
+  "Author": "nopCommerce team",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Payments.CheckMoneyOrder.dll",
+  "Description": "This plugin enables check and money order payments",
+  "LimitedToStores": [
+    2
+  ],
+  "LimitedToCustomerRoles": [],
+  "DependsOnSystemNames": [],
+  "SystemName": "Payments.CheckMoneyOrder",
+  "Version": "4.70.2"
+}
