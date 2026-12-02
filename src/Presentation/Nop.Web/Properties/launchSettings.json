@@ -3,7 +3,7 @@
     "IIS Express": {
       "commandName": "IISExpress",
       "launchBrowser": true,
-      "launchUrl": "http://store1.local:15536",
+      "launchUrl": "http://localhost:15536",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
