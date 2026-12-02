@@ -439,3 +439,7 @@ FodyWeavers.xsd
 /src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.deps.json
 /src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.runtimeconfig.dev.json
 /src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.staticwebassets.runtime.json
+/src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Plugin.Widgets.NivoSlider.dll
+/src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.deps.json
+/src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.runtimeconfig.dev.json
+/src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.staticwebassets.runtime.json
