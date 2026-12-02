@@ -424,3 +424,18 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Views/Configure.cshtml
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Views/Index.cshtml
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Views/NoAccess.cshtml
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Views/_ViewImports.cshtml
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/logo.png
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Nop.Plugin.Misc.B2BPortal.dll
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Nop.Web.deps.json
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Nop.Web.runtimeconfig.dev.json
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Nop.Web.runtimeconfig.json
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/Nop.Web.staticwebassets.runtime.json
+/src/Presentation/Nop.Web/Plugins/Misc.B2BPortal/plugin.json
+/src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Plugin.Widgets.NivoSlider.dll
+/src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.deps.json
+/src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.runtimeconfig.dev.json
+/src/Presentation/Nop.Web/Plugins/Widgets.NivoSlider/Nop.Web.staticwebassets.runtime.json
