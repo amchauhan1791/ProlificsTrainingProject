@@ -1,0 +1,40 @@
+@model Nop.Plugin.Misc.B2BPortal.Models.PortalModel
+
+@{
+    //public pages use the active theme's layouts (Nop.Web/Views/Shared/_ColumnsOne.cshtml or a theme override)
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(Model.PortalTitle);
+}
+
+<div class="page b2b-portal-page">
+    <div class="page-title">
+        <h1>@Model.PortalTitle</h1>
+    </div>
+    <div class="page-body">
+        <p><strong>@Model.WelcomeText</strong></p>
+        <table class="data-table">
+            <tbody>
+                <tr>
+                    <td>@T("Plugins.Misc.B2BPortal.Portal.Account")</td>
+                    <td>@Model.AccountNumber</td>
+                </tr>
+                <tr>
+                    <td>@T("Plugins.Misc.B2BPortal.Portal.Store")</td>
+                    <td>@Model.StoreName</td>
+                </tr>
+                <tr>
+                    <td>@T("Plugins.Misc.B2BPortal.Portal.Roles")</td>
+                    <td>@string.Join(", ", Model.CustomerRoles)</td>
+                </tr>
+                <tr>
+                    <td>@T("Plugins.Misc.B2BPortal.Portal.MinimumOrder")</td>
+                    <td>@Model.MinimumOrderAmount.ToString("N2")</td>
+                </tr>
+                <tr>
+                    <td>@T("Plugins.Misc.B2BPortal.Portal.CreditLimit")</td>
+                    <td>@Model.CreditLimit.ToString("N2")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

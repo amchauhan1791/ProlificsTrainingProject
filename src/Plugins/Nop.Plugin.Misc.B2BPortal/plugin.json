@@ -1,0 +1,11 @@
+﻿{
+  "Group": "Misc",
+  "FriendlyName": "B2B Portal",
+  "SystemName": "Misc.B2BPortal",
+  "Version": "1.01",
+  "SupportedVersions": [ "4.70" ],
+  "Author": "Webiant team",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.B2BPortal.dll",
+  "Description": "This plugin allows you to manage the B2B portal functionality"
+}
