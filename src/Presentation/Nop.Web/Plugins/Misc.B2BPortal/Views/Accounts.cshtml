@@ -1,0 +1,137 @@
+@using Nop.Plugin.Misc.B2BPortal
+@using Nop.Plugin.Misc.B2BPortal.Models.B2BCustomerAccounts
+@using Nop.Web.Framework.Models.DataTables
+@model B2BCustomerAccountSearchModel
+
+@{
+    Layout = "_ConfigurePlugin";
+    //page title
+    ViewBag.PageTitle = T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.Title").Text;
+    //active menu item (system name)
+    // NopHtml.SetActiveMenuItemSystemName("Categories");
+}
+
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.Title")
+    </h1>
+    <div class="float-right">
+        <button type="button" id="delete-selected" class="btn btn-danger">
+            <i class="far fa-trash-alt"></i>
+            @T("Admin.Common.Delete.Selected")
+        </button>
+        <nop-action-confirmation asp-button-id="delete-selected" />
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                <div class="card card-default card-search">
+                    <div class="card-body">
+                        <div class="search-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="ERPAccountNumber" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <nop-editor asp-for="ERPAccountNumber" />
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="CustomerName" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <nop-editor asp-for="CustomerName" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group row" @(Model.HideStoresList? Html.Raw("style=\"display:none\"") : null)>
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="SelectedStoreId" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <nop-select asp-for="SelectedStoreId" asp-items="Model.AvailableStores" />
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="SelectedActiveId" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <nop-select asp-for="SelectedActiveId" asp-items="Model.AvailableActiveOptions" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="text-center col-12">
+                                    <button type="button" id="search-b2bportal-account" class="btn btn-primary btn-search"><i class="fas fa-search"></i>@T("Admin.Common.Search")</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-body">
+                        @await Html.PartialAsync("Table", new DataTablesModel
+                        {
+                            Name = "b2bportal-grid",
+                            UrlRead = new DataUrl("ListAccounts", "B2BPortalAdmin", null),
+                            SearchButtonId = "search-b2bportal-account",
+                            Length = Model.PageSize,
+                            LengthMenu = Model.AvailablePageSizes,
+                            Filters = new List<FilterParameter>
+                            {
+                                new FilterParameter(nameof(Model.ERPAccountNumber)),
+                                new FilterParameter(nameof(Model.CustomerName)),
+                                new FilterParameter(nameof(Model.SelectedStoreId)),
+                                new FilterParameter(nameof(Model.SelectedActiveId))
+                            },
+                            ColumnCollection = new List<ColumnProperty>
+                            {
+                                new ColumnProperty(nameof(B2BCustomerAccountModel.Id))
+                                {
+                                    IsMasterCheckBox = true,
+                                    Render = new RenderCheckBox("checkbox_b2bportal_account"),
+                                    ClassName =  NopColumnClassDefaults.CenterAll,
+                                    Width = "50"
+                                },
+                                new ColumnProperty(nameof(B2BCustomerAccountModel.ErpAccountNumber))
+                                {
+                                    Title = T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.List.Fields.ErpAccountNumber").Text
+                                },
+                                new ColumnProperty(nameof(B2BCustomerAccountModel.CustomerName))
+                                {
+                                    Title = T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.List.Fields.CustomerName").Text
+                                },
+                                new ColumnProperty(nameof(B2BCustomerAccountModel.StoreName))
+                                {
+                                    Title = T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.List.Fields.StoreName").Text
+                                },
+                                new ColumnProperty(nameof(B2BCustomerAccountModel.CreditLimit))
+                                {
+                                    Title = T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.List.Fields.CreditLimit").Text
+                                },
+                                new ColumnProperty(nameof(B2BCustomerAccountModel.IsActive))
+                                {
+                                    Title = T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.List.Fields.IsActive").Text,
+                                    Width = "100",
+                                    ClassName = NopColumnClassDefaults.CenterAll,
+                                    Render = new RenderBoolean()
+                                }
+                            }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
