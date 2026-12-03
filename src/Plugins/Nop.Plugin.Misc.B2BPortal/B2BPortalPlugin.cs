@@ -51,7 +51,24 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin
             [$"{prifix}.Portal.Roles"] = "Customer roles",
             [$"{prifix}.Portal.MinimumOrder"] = "Minimum order amount",
             [$"{prifix}.Portal.CreditLimit"] = "Credit limit",
-            [$"{prifix}.Portal.NoAccess"] = "Your account does not have access to the B2B portal."
+            [$"{prifix}.Portal.NoAccess"] = "Your account does not have access to the B2B portal.",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.All"] = "All",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.Active"] = "Active only",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.InActive"] = "InActive only",
+            [$"{prifix}.B2BCustomerAccount.List.Fields.ErpAccountNumber"] = "Account No",
+            [$"{prifix}.B2BCustomerAccount.List.Fields.CustomerName"] = "Customer",
+            [$"{prifix}.B2BCustomerAccount.List.Fields.StoreName"] = "Store",
+            [$"{prifix}.B2BCustomerAccount.List.Fields.CreditLimit"] = "Credit Limit",
+            [$"{prifix}.B2BCustomerAccount.List.Fields.IsActive"] = "Active",
+            [$"{prifix}.B2BCustomerAccount.Title"] = "B2B Customer Accounts",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.ERPAccountNumber"] = "ERP AccountNo",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.ERPAccountNumber.Hint"] = "Search by ERP Account number",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.CustomerName"] = "Customer Name",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.CustomerName.Hint"] = "Search by customer name",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.Store"] = "Store",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.Store.Hint"] = "Selected store data will be populate",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.IsActive"] = "IsActive",
+            [$"{prifix}.B2BCustomerAccount.Search.Fields.IsActive.Hint"] = "Selected active/inactive data will load into table",
         });
     }
     #endregion

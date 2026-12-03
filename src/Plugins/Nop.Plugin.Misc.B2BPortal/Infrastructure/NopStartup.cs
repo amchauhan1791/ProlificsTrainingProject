@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Nop.Core.Infrastructure;
+using Nop.Plugin.Misc.B2BPortal.Factories;
 using Nop.Plugin.Misc.B2BPortal.Services;
 
 namespace Nop.Plugin.Misc.B2BPortal.Infrastructure;
@@ -19,6 +15,10 @@ public class NopStartup : INopStartup
     {
         //scoped = one instance per HTTP request (same as most nopCommerce services)
         services.AddScoped<IB2BAccountService, B2BAccountService>();
+        services.AddScoped<IB2BCustomerAccountService, B2BCustomerAccountService>();
+
+        //factories registration
+        services.AddScoped<IB2BCustomerAccountModelFactory, B2BCustomerAccountModelFactory>();
     }
 
     /// <summary>

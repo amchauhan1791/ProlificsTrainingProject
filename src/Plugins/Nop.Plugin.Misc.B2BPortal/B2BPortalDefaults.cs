@@ -9,7 +9,11 @@ public static class B2BPortalDefaults
 
     public static string PortalRouteName = "Plugin.Misc.B2BPortal.Portal";
 
+    public static string CustomerAccountRouteName = "Plugin.Misc.B2BPortal.B2BCustomerAccount";
+
     public static string PortalRoutePattern = "b2b-portal";
+
+    public static string CustomerAccountRoutePattern = "b2b-customer-account";
 
     /// <summary>
     /// Splits the comma-separated role system names stored in B2BPortalSettings.AllowedCustomerRoleSystemName
@@ -22,4 +26,14 @@ public static class B2BPortalDefaults
     }
 
     public static string AdminMenuSystemName = "Misc.B2BPortal.Menu";
+
+    /// <summary>
+    /// Day 3 - Credit limit for new accounts until the ERP sends the real value
+    /// </summary>
+    public static decimal DefaultCreditLimit => 5000;
+
+    /// <summary>
+    /// Day 3 - ERP account number format for new accounts
+    /// </summary>
+    public static string GetErpAccountNumber(int customerId) => $"HS-{customerId:D6}";
 }

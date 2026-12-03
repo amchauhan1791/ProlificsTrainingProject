@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Nop.Web.Framework;
 using Nop.Web.Framework.Mvc.Routing;
 
 namespace Nop.Plugin.Misc.B2BPortal.Infrastructure;
@@ -11,6 +12,11 @@ public class RouteProvider : IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.PortalRouteName,
             pattern: B2BPortalDefaults.PortalRoutePattern,
             defaults: new { controller = "B2BPortal", action = "Index" });
+
+        //public page: https://localhost:port/b2b-customer-account
+        endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.CustomerAccountRouteName,
+            pattern: B2BPortalDefaults.CustomerAccountRoutePattern,
+            defaults: new { controller = "B2BPortalAdmin", action = "ListAccounts", area = AreaNames.ADMIN });
     }
 
     public int Priority => 0;

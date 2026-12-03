@@ -1,12 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Core;
+using Nop.Plugin.Misc.B2BPortal.Factories;
 using Nop.Plugin.Misc.B2BPortal.Models;
+using Nop.Plugin.Misc.B2BPortal.Models.B2BCustomerAccounts;
+using Nop.Plugin.Misc.B2BPortal.Services;
 using Nop.Services.Configuration;
 using Nop.Services.Customers;
 using Nop.Services.Localization;
 using Nop.Services.Messages;
 using Nop.Services.Security;
+using Nop.Services.Stores;
 using Nop.Web.Framework;
 using Nop.Web.Framework.Controllers;
 using Nop.Web.Framework.Mvc.Filters;
@@ -19,25 +23,34 @@ namespace Nop.Plugin.Misc.B2BPortal.Controllers;
 public class B2BPortalAdminController : BasePluginController
 {
     #region Fields
+    protected readonly IB2BCustomerAccountService _accountService;
+    protected readonly IB2BCustomerAccountModelFactory _accountModelFactory;
     protected readonly ICustomerService _customerService;
     protected readonly ILocalizationService _localizationService;
     protected readonly INotificationService _notificationService;
     protected readonly IPermissionService _permissionService;
     protected readonly ISettingService _settingService;
     protected readonly IStoreContext _storeContext;
+    protected readonly IStoreService _storeService;
     #endregion
 
     #region Ctor
-    public B2BPortalAdminController(ICustomerService customerService,
+    public B2BPortalAdminController(IB2BCustomerAccountService accountService,
+        IB2BCustomerAccountModelFactory accountModelFactory,
+        ICustomerService customerService,
         ILocalizationService localizationService,   
         INotificationService notificationService,
         IPermissionService permissionService,
         ISettingService settingService,
-        IStoreContext storeContext)
+        IStoreContext storeContext,
+        IStoreService storeService)
     {
+        _accountService = accountService;
+        _accountModelFactory = accountModelFactory;
         _customerService = customerService;
         _localizationService = localizationService;
         _notificationService = notificationService;
+        _storeService = storeService;
         _permissionService = permissionService;
         _settingService = settingService;
         _storeContext = storeContext;
@@ -115,6 +128,29 @@ public class B2BPortalAdminController : BasePluginController
 
         return await Configure();
     }
+
+    public async Task<IActionResult> ListAccounts() 
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+            return AccessDeniedView();
+
+        //preapre model
+        var model = await _accountModelFactory.PrepareB2BCustomerAccountSearchModelAsync(new B2BCustomerAccountSearchModel());
+
+        return View("~/Plugins/Misc.B2BPortal/Views/Accounts.cshtml", model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ListAccounts(B2BCustomerAccountSearchModel searchModel) 
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+            return AccessDeniedView();
+
+        var model = await _accountModelFactory.PrepareB2BCustomerAccountListModelAsync(searchModel);
+        
+        return Json(model);
+    }
+
 
     #endregion
 }

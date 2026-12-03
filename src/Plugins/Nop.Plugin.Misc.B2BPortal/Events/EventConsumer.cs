@@ -1,0 +1,60 @@
+﻿using Nop.Core.Domain.Customers;
+using Nop.Core.Events;
+using Nop.Plugin.Misc.B2BPortal.Domain;
+using Nop.Plugin.Misc.B2BPortal.Services;
+using Nop.Services.Events;
+using Nop.Services.Logging;
+
+namespace Nop.Plugin.Misc.B2BPortal.Events;
+public class EventConsumer : 
+    IConsumer<CustomerRegisteredEvent>,
+    IConsumer<EntityInsertedEvent<B2BCustomerAccount>>,
+    IConsumer<B2BAccountSyncedEvent>
+{
+    #region Fields
+    protected readonly B2BPortalSettings _b2BPortalSettings;
+    protected readonly IB2BCustomerAccountService _accountService;
+    protected readonly ILogger _logger;
+    #endregion
+
+    #region Ctor
+    public EventConsumer(B2BPortalSettings b2BPortalSettings, IB2BCustomerAccountService accountService, ILogger logger)
+    {
+        _b2BPortalSettings = b2BPortalSettings;
+        _accountService = accountService;
+        _logger = logger;
+    }
+    #endregion
+
+    #region Methods
+    public async Task HandleEventAsync(CustomerRegisteredEvent eventMessage)
+    {
+        if (!_b2BPortalSettings.Enabled || eventMessage.Customer is null)
+            return; 
+
+        // Handle the CustomerRegisteredEvent here
+        var customer = eventMessage.Customer;
+
+        if (await _accountService.GetAccountByCustomerIdAsync(customer.Id, customer.RegisteredInStoreId) is not null)
+            return; // Account already exists for this customer, no need to create a new one
+
+        await _accountService.InsertAccountAsync(new B2BCustomerAccount
+        {
+            CustomerId = customer.Id,
+            StoreId = customer.RegisteredInStoreId,
+            ERPAccountNumber = B2BPortalDefaults.GetErpAccountNumber(customer.Id),
+            CreditLimit = B2BPortalDefaults.DefaultCreditLimit,
+            ISActive = true
+        });
+    }
+    public async Task HandleEventAsync(EntityInsertedEvent<B2BCustomerAccount> eventMessage)
+    {
+        await _logger.InformationAsync($"New B2B Customer Account created: {eventMessage.Entity.ERPAccountNumber} for Customer ID: {eventMessage.Entity.CustomerId}");
+    }
+
+    public async Task HandleEventAsync(B2BAccountSyncedEvent eventMessage)
+    {
+        await _logger.InformationAsync($"B2B Portal: ERP sync finished. Created: {eventMessage.CreatedCount}, updated: {eventMessage.UpdatedCount}");
+    }
+    #endregion  
+}
