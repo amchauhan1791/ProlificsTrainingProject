@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Web.Framework.Models;
 using Nop.Web.Framework.Mvc.ModelBinding;
 
@@ -20,8 +21,9 @@ public record ConfigurationModel : BaseNopModel
     public bool PortalTitle_OverrideForStore { get; set; }
 
     [NopResourceDisplayName("Plugins.Misc.B2BPortal.Fields.AllowCustomerRoleSystemName")]
-    public string AllowCustomerRoleSystemName { get; set; }
+    public IList<string> AllowCustomerRoleSystemName { get; set; } = new List<string>();
     public bool AllowCustomerRoleSystemName_OverrideForStore { get; set; }
+    public IList<SelectListItem> AvailableCustomerRoles { get; set; } = new List<SelectListItem>();
 
     [NopResourceDisplayName("Plugins.Misc.B2BPortal.Fields.MinimumOrderAmount")]
     public decimal MinimumOrderAmount { get; set; }

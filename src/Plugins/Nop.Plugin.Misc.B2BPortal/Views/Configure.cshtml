@@ -42,7 +42,15 @@
                                 <nop-label asp-for="AllowCustomerRoleSystemName" />
                             </div>
                             <div class="col-md-9">
-                                <nop-editor asp-for="AllowCustomerRoleSystemName" />
+                                <nop-select asp-for="AllowCustomerRoleSystemName" asp-items="Model.AvailableCustomerRoles" asp-multiple="true" />
+                                <script>
+                                    $(function() {
+                                        $('#@Html.IdFor(model => model.AllowCustomerRoleSystemName)').select2({
+                                            closeOnSelect: false,
+                                            placeholder: 'Any registered customer'
+                                        });
+                                    });
+                                </script>
                                 <span asp-validation-for="AllowCustomerRoleSystemName"></span>
                             </div>
                         </div>

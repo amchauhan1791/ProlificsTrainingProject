@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Core;
 using Nop.Plugin.Misc.B2BPortal.Models;
 using Nop.Services.Configuration;
+using Nop.Services.Customers;
 using Nop.Services.Localization;
 using Nop.Services.Messages;
 using Nop.Services.Security;
@@ -17,6 +19,7 @@ namespace Nop.Plugin.Misc.B2BPortal.Controllers;
 public class B2BPortalAdminController : BasePluginController
 {
     #region Fields
+    protected readonly ICustomerService _customerService;
     protected readonly ILocalizationService _localizationService;
     protected readonly INotificationService _notificationService;
     protected readonly IPermissionService _permissionService;
@@ -25,12 +28,14 @@ public class B2BPortalAdminController : BasePluginController
     #endregion
 
     #region Ctor
-    public B2BPortalAdminController(ILocalizationService localizationService,
+    public B2BPortalAdminController(ICustomerService customerService,
+        ILocalizationService localizationService,   
         INotificationService notificationService,
         IPermissionService permissionService,
         ISettingService settingService,
         IStoreContext storeContext)
     {
+        _customerService = customerService;
         _localizationService = localizationService;
         _notificationService = notificationService;
         _permissionService = permissionService;
@@ -52,11 +57,17 @@ public class B2BPortalAdminController : BasePluginController
         {
             Enabled = settings.Enabled,
             PortalTitle = settings.PortalTitle,
-            AllowCustomerRoleSystemName = settings.AllowCustomerRoleSystemName,
+            AllowCustomerRoleSystemName = B2BPortalDefaults.ParseRoleSystemNames(settings.AllowCustomerRoleSystemName),
             MinimumOrderAmount = settings.MinimumOrderAmount,
             ErpBaseUrl = settings.ErpBaseUrl,
             ActiveStoreScopeConfiguration = storeScope
         };
+
+        //every customer role of the store (Administrators, Registered, Guests, Vendors, custom roles...) for the multi-select
+        var roles = await _customerService.GetAllCustomerRolesAsync();
+        model.AvailableCustomerRoles = roles
+            .Select(role => new SelectListItem { Text = role.Name, Value = role.SystemName })
+            .ToList();
 
         if (storeScope > 0)
         {
@@ -86,7 +97,8 @@ public class B2BPortalAdminController : BasePluginController
 
         settings.Enabled = model.Enabled;
         settings.PortalTitle = model.PortalTitle;
-        settings.AllowCustomerRoleSystemName = model.AllowCustomerRoleSystemName;
+        //multi-select -> comma-separated system names (empty = any registered customer)
+        settings.AllowCustomerRoleSystemName = string.Join(",", model.AllowCustomerRoleSystemName ?? new List<string>());
         settings.MinimumOrderAmount = model.MinimumOrderAmount;
         settings.ErpBaseUrl = model.ErpBaseUrl;
 
