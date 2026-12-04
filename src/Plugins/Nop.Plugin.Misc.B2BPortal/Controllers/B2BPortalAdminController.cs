@@ -23,6 +23,7 @@ namespace Nop.Plugin.Misc.B2BPortal.Controllers;
 public class B2BPortalAdminController : BasePluginController
 {
     #region Fields
+    protected readonly IB2BAccountSyncService _accountSyncService;
     protected readonly IB2BCustomerAccountService _accountService;
     protected readonly IB2BCustomerAccountModelFactory _accountModelFactory;
     protected readonly ICustomerService _customerService;
@@ -35,7 +36,8 @@ public class B2BPortalAdminController : BasePluginController
     #endregion
 
     #region Ctor
-    public B2BPortalAdminController(IB2BCustomerAccountService accountService,
+    public B2BPortalAdminController(IB2BAccountSyncService accountSyncService,
+        IB2BCustomerAccountService accountService,
         IB2BCustomerAccountModelFactory accountModelFactory,
         ICustomerService customerService,
         ILocalizationService localizationService,   
@@ -45,6 +47,7 @@ public class B2BPortalAdminController : BasePluginController
         IStoreContext storeContext,
         IStoreService storeService)
     {
+        _accountSyncService = accountSyncService;
         _accountService = accountService;
         _accountModelFactory = accountModelFactory;
         _customerService = customerService;
@@ -151,6 +154,18 @@ public class B2BPortalAdminController : BasePluginController
         return Json(model);
     }
 
+    [HttpPost]
+    public virtual async Task<IActionResult> SyncNow()
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+            return AccessDeniedView();
 
+        var (created, updated) = await _accountSyncService.SyncAsync();
+
+        _notificationService.SuccessNotification(string.Format(
+            await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.SyncNow.Success"), created, updated));
+
+        return RedirectToAction(nameof(ListAccounts));
+    }
     #endregion
 }

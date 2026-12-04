@@ -1,27 +1,39 @@
-﻿using Nop.Core;
+﻿using Microsoft.AspNetCore.Routing;
+using Nop.Core;
 using Nop.Core.Domain.Customers;
+using Nop.Core.Domain.ScheduleTasks;
 using Nop.Services.Common;
 using Nop.Services.Configuration;
 using Nop.Services.Localization;
 using Nop.Services.Plugins;
+using Nop.Services.ScheduleTasks;
+using Nop.Services.Security;
 using Nop.Services.Stores;
+using Nop.Web.Framework;
+using Nop.Web.Framework.Menu;
 
 namespace Nop.Plugin.Misc.B2BPortal;
 
-public class B2BPortalPlugin : BasePlugin, IMiscPlugin
+public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin
 {
     #region Fields
     protected readonly ILocalizationService _localizationService;
+    protected readonly IPermissionService _permissionService;
+    protected readonly IScheduleTaskService _scheduleTaskService;
     protected readonly ISettingService _settingService;
     protected readonly IWebHelper _webHelper;
     #endregion
 
     #region Ctor
     public B2BPortalPlugin(ILocalizationService localizationService,
+        IPermissionService permissionService,
+        IScheduleTaskService scheduleTaskService,
         ISettingService settingService,
         IWebHelper webHelper)
     {
         _localizationService = localizationService;
+        _permissionService = permissionService;
+        _scheduleTaskService = scheduleTaskService;
         _settingService = settingService;
         _webHelper = webHelper;
     }
@@ -30,45 +42,100 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin
     #region Utilities
     protected virtual async Task AddPluginLocaleResourceAsync()
     {
-        var prifix = B2BPortalDefaults.LocalePrifix;
+        var prefix = B2BPortalDefaults.LocalePrifix;
 
         await _localizationService.AddOrUpdateLocaleResourceAsync(new Dictionary<string, string>
         {
-            [$"{prifix}.Menu"] = "B2B Portal",
-            [$"{prifix}.Fields.Enabled"] = "Enabled",
-            [$"{prifix}.Fields.Enabled.Hint"] = "Check to enabled the B2B portal page in this store.",
-            [$"{prifix}.Fields.PortalTitle"] = "B2B Portal Title",
-            [$"{prifix}.Fields.PortalTitle.Hint"] = "Heading show on portal page",
-            [$"{prifix}.Fields.AllowCustomerRoleSystemName"] = "Allow customer roles",
-            [$"{prifix}.Fields.AllowCustomerRoleSystemName.Hint"] = "System name of the customer roles that can open the portal (e.g Register)",
-            [$"{prifix}.Fields.MinimumOrderAmount"] = "Minimum Order Amount",
-            [$"{prifix}.Fields.MinimumOrderAmount.Hint"] = "Minimum order amount of B2B accounts",
-            [$"{prifix}.Fields.ErpBaseUrl"] = "ERP Base URL",
-            [$"{prifix}.Fields.ErpBaseUrl.Hint"] = "Base URL of the ERP API",
-            [$"{prifix}.Portal.Welcome"] = "Welcome, {0}",
-            [$"{prifix}.Portal.Account"] = "Account number",
-            [$"{prifix}.Portal.Store"] = "Store",
-            [$"{prifix}.Portal.Roles"] = "Customer roles",
-            [$"{prifix}.Portal.MinimumOrder"] = "Minimum order amount",
-            [$"{prifix}.Portal.CreditLimit"] = "Credit limit",
-            [$"{prifix}.Portal.NoAccess"] = "Your account does not have access to the B2B portal.",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.All"] = "All",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.Active"] = "Active only",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.InActive"] = "InActive only",
-            [$"{prifix}.B2BCustomerAccount.List.Fields.ErpAccountNumber"] = "Account No",
-            [$"{prifix}.B2BCustomerAccount.List.Fields.CustomerName"] = "Customer",
-            [$"{prifix}.B2BCustomerAccount.List.Fields.StoreName"] = "Store",
-            [$"{prifix}.B2BCustomerAccount.List.Fields.CreditLimit"] = "Credit Limit",
-            [$"{prifix}.B2BCustomerAccount.List.Fields.IsActive"] = "Active",
-            [$"{prifix}.B2BCustomerAccount.Title"] = "B2B Customer Accounts",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.ERPAccountNumber"] = "ERP AccountNo",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.ERPAccountNumber.Hint"] = "Search by ERP Account number",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.CustomerName"] = "Customer Name",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.CustomerName.Hint"] = "Search by customer name",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.Store"] = "Store",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.Store.Hint"] = "Selected store data will be populate",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.IsActive"] = "IsActive",
-            [$"{prifix}.B2BCustomerAccount.Search.Fields.IsActive.Hint"] = "Selected active/inactive data will load into table",
+            [$"{prefix}.Menu"] = "B2B Portal",
+            [$"{prefix}.Fields.Enabled"] = "Enabled",
+            [$"{prefix}.Fields.Enabled.Hint"] = "Check to enabled the B2B portal page in this store.",
+            [$"{prefix}.Fields.PortalTitle"] = "B2B Portal Title",
+            [$"{prefix}.Fields.PortalTitle.Hint"] = "Heading show on portal page",
+            [$"{prefix}.Fields.AllowCustomerRoleSystemName"] = "Allow customer roles",
+            [$"{prefix}.Fields.AllowCustomerRoleSystemName.Hint"] = "System name of the customer roles that can open the portal (e.g Register)",
+            [$"{prefix}.Fields.MinimumOrderAmount"] = "Minimum Order Amount",
+            [$"{prefix}.Fields.MinimumOrderAmount.Hint"] = "Minimum order amount of B2B accounts",
+            [$"{prefix}.Fields.ErpBaseUrl"] = "ERP Base URL",
+            [$"{prefix}.Fields.ErpBaseUrl.Hint"] = "Base URL of the ERP API",
+            [$"{prefix}.Portal.Welcome"] = "Welcome, {0}",
+            [$"{prefix}.Portal.Account"] = "Account number",
+            [$"{prefix}.Portal.Store"] = "Store",
+            [$"{prefix}.Portal.Roles"] = "Customer roles",
+            [$"{prefix}.Portal.MinimumOrder"] = "Minimum order amount",
+            [$"{prefix}.Portal.CreditLimit"] = "Credit limit",
+            [$"{prefix}.Portal.NoAccess"] = "Your account does not have access to the B2B portal.",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.All"] = "All",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.Active"] = "Active only",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.InActive"] = "InActive only",
+            [$"{prefix}.B2BCustomerAccount.List.Fields.ErpAccountNumber"] = "Account No",
+            [$"{prefix}.B2BCustomerAccount.List.Fields.CustomerName"] = "Customer",
+            [$"{prefix}.B2BCustomerAccount.List.Fields.StoreName"] = "Store",
+            [$"{prefix}.B2BCustomerAccount.List.Fields.CreditLimit"] = "Credit Limit",
+            [$"{prefix}.B2BCustomerAccount.List.Fields.IsActive"] = "Active",
+            [$"{prefix}.B2BCustomerAccount.Title"] = "B2B Customer Accounts",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.ERPAccountNumber"] = "ERP AccountNo",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.ERPAccountNumber.Hint"] = "Search by ERP Account number",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.CustomerName"] = "Customer Name",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.CustomerName.Hint"] = "Search by customer name",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.Store"] = "Store",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.Store.Hint"] = "Selected store data will be populate",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.IsActive"] = "IsActive",
+            [$"{prefix}.B2BCustomerAccount.Search.Fields.IsActive.Hint"] = "Selected active/inactive data will load into table",
+            [$"{prefix}.B2BCustomerAccount.SyncNow"] = "Sync Now",
+            [$"{prefix}.B2BCustomerAccount.SyncNow.Success"] = "Sync completed successfully",
+            [$"{prefix}.B2BCustomerAccount.SyncNow.Error"] = "Sync failed. Please check the logs for more details.",
+
+            [$"{prefix}.Menu.Configure"] = "Configuration",
+            [$"{prefix}.Menu.B2BCustomerAccount"] = "Customer accounts",
+
+            [$"{prefix}.Menu.Notices"] = "Portal notices",
+            [$"{prefix}.Notices"] = "Portal notices",
+            [$"{prefix}.Notices.AddNew"] = "Add new notice",
+            [$"{prefix}.Notices.Edit"] = "Edit notice",
+            [$"{prefix}.Notices.Fields.Title"] = "Title",
+            [$"{prefix}.Notices.Fields.Title.Hint"] = "Heading of the notice on the portal page.",
+            [$"{prefix}.Notices.Fields.Title.Required"] = "Title is required.",
+            [$"{prefix}.Notices.Fields.Body"] = "Text",
+            [$"{prefix}.Notices.Fields.Body.Hint"] = "Text of the notice.",
+            [$"{prefix}.Notices.Fields.IsActive"] = "Active",
+            [$"{prefix}.Notices.Fields.IsActive.Hint"] = "Only active notices are shown.",
+            [$"{prefix}.Notices.Fields.DisplayOrder"] = "Display order",
+            [$"{prefix}.Notices.Fields.DisplayOrder.Hint"] = "Lower numbers are shown first.",
+            [$"{prefix}.Notices.Fields.LimitedToStores"] = "Limited to stores",
+            [$"{prefix}.Notices.Fields.LimitedToStores.Hint"] = "Select the stores that show this notice. Leave empty to show it in all stores.",
+            [$"{prefix}.Portal.Notices"] = "Notices",
+            [$"{prefix}.Notices.BackToList"] = "back to notice list",
+            [$"{prefix}.Notices.Info"] = "Notice info",
+            [$"{prefix}.Notices.Added"] = "The new notice has been added successfully.",
+            [$"{prefix}.Notices.Updated"] = "The notice has been updated successfully.",
+            [$"{prefix}.Notices.Deleted"] = "The notice has been deleted successfully.",
+            [$"{prefix}.Notices.Fields.CreatedOn"] = "Created on",
+            [$"{prefix}.Notices.Fields.CreatedOn.Hint"] = "Date and time the notice was created.",
+            [$"{prefix}.Notices.List.SearchKeywords"] = "Search keywords",
+            [$"{prefix}.Notices.List.SearchKeywords.Hint"] = "Search by title or text (or part of it).",
+            [$"{prefix}.Notices.List.SearchStore"] = "Store",
+            [$"{prefix}.Notices.List.SearchStore.Hint"] = "Search by store: notices for all stores plus notices limited to this store.",
+            [$"{prefix}.Notices.List.SearchIsActive"] = "Active",
+            [$"{prefix}.Notices.List.SearchIsActive.Hint"] = "Search by notice status.",
+            [$"{prefix}.Notices.List.SearchIsActive.All"] = "All",
+            [$"{prefix}.Notices.List.SearchIsActive.ActiveOnly"] = "Active only",
+            [$"{prefix}.Notices.List.SearchIsActive.InactiveOnly"] = "Inactive only"
+        });
+    }
+
+    protected virtual async Task EnsureScheduleTaskAsync() 
+    {
+        if (await _scheduleTaskService.GetTaskByTypeAsync(B2BPortalDefaults.SyncTask.Type) is not null)
+            return;
+
+        await _scheduleTaskService.InsertTaskAsync(new ScheduleTask
+        {
+            Name = B2BPortalDefaults.SyncTask.Name,
+            Type = B2BPortalDefaults.SyncTask.Type,
+            Seconds = B2BPortalDefaults.SyncTask.Seconds,
+            Enabled = true,
+            LastEnabledUtc = DateTime.UtcNow,
+            StopOnError = false
         });
     }
     #endregion
@@ -92,6 +159,7 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin
         });
 
         await AddPluginLocaleResourceAsync();
+        await EnsureScheduleTaskAsync();
 
         await base.InstallAsync();
     }
@@ -99,6 +167,8 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin
     public override async Task UpdateAsync(string currentVersion, string targetVersion)
     {
         await AddPluginLocaleResourceAsync();
+
+        await EnsureScheduleTaskAsync();
 
         await base.UpdateAsync(currentVersion, targetVersion);
     }
@@ -108,7 +178,64 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin
         await _settingService.DeleteSettingAsync<B2BPortalSettings>();
         await _localizationService.DeleteLocaleResourcesAsync(B2BPortalDefaults.LocalePrifix);
 
+        //Deleting the custom schedule task
+        var task = await _scheduleTaskService.GetTaskByTypeAsync(B2BPortalDefaults.SyncTask.Type);
+        if (task is not null)
+            await _scheduleTaskService.DeleteTaskAsync(task);
+
+
         await base.UninstallAsync();
+    }
+
+    public async Task ManageSiteMapAsync(SiteMapNode rootNode)
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+            return;
+
+        var pluginNode = rootNode.ChildNodes.FirstOrDefault(x => x.SystemName == "Third party plugins");
+        if (pluginNode is null)
+            return;
+
+        pluginNode.ChildNodes.Add(new SiteMapNode
+        {
+            SystemName = B2BPortalDefaults.AdminMenuSystemName,
+            Title = await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.Menu"),
+            Visible = true,
+            IconClass = "fa fa-briefcase",
+            ChildNodes = new List<SiteMapNode>
+            {
+                new SiteMapNode
+                {
+                    SystemName = $"{B2BPortalDefaults.AdminMenuSystemName}.Configure",
+                    Title = await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.Menu.Configure"),
+                    ControllerName = "B2BPortalAdmin",
+                    ActionName = "Configure",
+                    IconClass = "far fa-circle",
+                    Visible = true,
+                    RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }
+                },
+                new SiteMapNode
+                {
+                    SystemName = $"{B2BPortalDefaults.AdminMenuSystemName}.CustomerAccounts",
+                    Title = await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.Menu.B2BCustomerAccount"),
+                    ControllerName = "B2BPortalAdmin",
+                    ActionName = "ListAccounts",
+                    Visible = true,
+                    IconClass = "fa fa-users",
+                    RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }
+                },
+                new SiteMapNode
+                {
+                    SystemName = $"{B2BPortalDefaults.AdminMenuSystemName}.Notices",
+                    Title = await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.Menu.Notices"),
+                    ControllerName = "B2BNoticeAdmin",
+                    ActionName = "List",
+                    Visible = true,
+                    IconClass = "fa fa-bullhorn",
+                    RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }
+                }
+            }
+        });
     }
     #endregion
 }

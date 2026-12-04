@@ -17,6 +17,11 @@ public class RouteProvider : IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.CustomerAccountRouteName,
             pattern: B2BPortalDefaults.CustomerAccountRoutePattern,
             defaults: new { controller = "B2BPortalAdmin", action = "ListAccounts", area = AreaNames.ADMIN });
+
+        //public page: https://localhost:port/b2b-customer-account
+        endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.B2BNoticeRouteName,
+            pattern: B2BPortalDefaults.B2BNoticeRoutePattern,
+            defaults: new { controller = "B2BNoticeAdmin", action = "Index", area = AreaNames.ADMIN });
     }
 
     public int Priority => 0;

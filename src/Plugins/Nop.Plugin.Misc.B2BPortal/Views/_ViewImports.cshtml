@@ -3,6 +3,8 @@
 @addTagHelper *, Nop.Web.Framework
 
 @inject INopHtmlHelper NopHtml
+@inject Nop.Core.IWorkContext workContext
+@inject Nop.Services.Common.IGenericAttributeService genericAttributeService
 
 @using Microsoft.AspNetCore.Mvc.ViewFeatures
 @using Nop.Web.Framework.UI

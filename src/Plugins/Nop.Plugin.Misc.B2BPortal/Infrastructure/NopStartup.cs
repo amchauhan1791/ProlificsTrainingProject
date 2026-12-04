@@ -16,9 +16,12 @@ public class NopStartup : INopStartup
         //scoped = one instance per HTTP request (same as most nopCommerce services)
         services.AddScoped<IB2BAccountService, B2BAccountService>();
         services.AddScoped<IB2BCustomerAccountService, B2BCustomerAccountService>();
+        services.AddScoped<IB2BAccountSyncService, B2BAccountSyncService>();
+        services.AddScoped<IB2BNoticeService, B2BNoticeService>();
 
         //factories registration
         services.AddScoped<IB2BCustomerAccountModelFactory, B2BCustomerAccountModelFactory>();
+        services.AddScoped<IB2BNoticeModelFactory, B2BNoticeModelFactory>();
     }
 
     /// <summary>

@@ -1,0 +1,39 @@
+@using Nop.Plugin.Misc.B2BPortal.Models.B2BNotice
+@model B2BNoticeModel
+
+@{
+    Layout = "_AdminLayout";
+    //page title
+    ViewBag.PageTitle = T("Plugins.Misc.B2BPortal.Notices.Edit").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Misc.B2BPortal.Menu.Notices");
+}
+
+<form asp-controller="B2BNoticeAdmin" asp-action="Edit" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugins.Misc.B2BPortal.Notices.Edit") - @Model.Title
+            <small>
+                <i class="fas fa-arrow-circle-left"></i>
+                <a asp-action="List">@T("Plugins.Misc.B2BPortal.Notices.BackToList")</a>
+            </small>
+        </h1>
+        <div class="float-right">
+            <button type="submit" name="save" class="btn btn-primary">
+                <i class="far fa-save"></i>
+                @T("Admin.Common.Save")
+            </button>
+            <button type="submit" name="save-continue" class="btn btn-primary">
+                <i class="far fa-save"></i>
+                @T("Admin.Common.SaveContinue")
+            </button>
+            <span id="b2bnotice-delete" class="btn btn-danger">
+                <i class="far fa-trash-alt"></i>
+                @T("Admin.Common.Delete")
+            </span>
+        </div>
+    </div>
+    @await Html.PartialAsync("~/Plugins/Misc.B2BPortal/Views/B2BNotice/_CreateOrUpdate.cshtml", Model)
+</form>
+@*core confirmation dialog: posts Id to B2BNoticeAdmin/Delete with the antiforgery token*@
+<nop-delete-confirmation asp-model-id="@Model.Id" asp-button-id="b2bnotice-delete" />

@@ -1,4 +1,6 @@
-﻿namespace Nop.Plugin.Misc.B2BPortal;
+﻿using Nop.Core.Caching;
+
+namespace Nop.Plugin.Misc.B2BPortal;
 public static class B2BPortalDefaults
 {
     public static string SystemName = "Misc.B2BPortal";
@@ -14,6 +16,14 @@ public static class B2BPortalDefaults
     public static string PortalRoutePattern = "b2b-portal";
 
     public static string CustomerAccountRoutePattern = "b2b-customer-account";
+
+    public static string B2BNoticeRouteName = "Plugin.Misc.B2BPortal.B2BNotice";
+    public static string B2BNoticeRoutePattern = "b2b-portal-notice";
+
+    /// <summary>
+    /// Gets a system name of 'registered' customer role
+    /// </summary>
+    public static string RegisteredRoleName => "Registered";
 
     /// <summary>
     /// Splits the comma-separated role system names stored in B2BPortalSettings.AllowedCustomerRoleSystemName
@@ -36,4 +46,11 @@ public static class B2BPortalDefaults
     /// Day 3 - ERP account number format for new accounts
     /// </summary>
     public static string GetErpAccountNumber(int customerId) => $"HS-{customerId:D6}";
+
+    public static (string Name, string Type, int Seconds) SyncTask =>
+    ("B2B Portal: sync accounts with ERP", "Nop.Plugin.Misc.B2BPortal.Tasks.B2BAccountScheduleTask", 3600);
+
+    public static string NoticesPrefix => "Nop.plugins.b2bportal.notices.";
+
+    public static CacheKey NoticesByStoreCacheKey => new("Nop.plugins.b2bportal.notices.bystore.{0}", NoticesPrefix);
 }

@@ -4,24 +4,24 @@
 @model B2BCustomerAccountSearchModel
 
 @{
-    Layout = "_ConfigurePlugin";
+    Layout = "_AdminLayout";
     //page title
     ViewBag.PageTitle = T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.Title").Text;
     //active menu item (system name)
-    // NopHtml.SetActiveMenuItemSystemName("Categories");
+    NopHtml.SetActiveMenuItemSystemName("Misc.B2BPortal.Menu.CustomerAccounts");
 }
-
 
 <div class="content-header clearfix">
     <h1 class="float-left">
         @T($"{B2BPortalDefaults.LocalePrifix}.B2BCustomerAccount.Title")
     </h1>
     <div class="float-right">
-        <button type="button" id="delete-selected" class="btn btn-danger">
-            <i class="far fa-trash-alt"></i>
-            @T("Admin.Common.Delete.Selected")
-        </button>
-        <nop-action-confirmation asp-button-id="delete-selected" />
+        <form asp-controller="B2BPortalAdmin" asp-action="SyncNow" method="post">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-sync-alt"></i>
+                @T("Plugins.Misc.B2BPortal.B2BCustomerAccount.SyncNow")
+            </button>
+        </form>
     </div>
 </div>
 
