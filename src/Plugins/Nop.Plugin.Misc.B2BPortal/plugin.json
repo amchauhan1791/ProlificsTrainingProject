@@ -2,7 +2,7 @@
   "Group": "Misc",
   "FriendlyName": "B2B Portal",
   "SystemName": "Misc.B2BPortal",
-  "Version": "1.31",
+  "Version": "1.40",
   "SupportedVersions": [ "4.70" ],
   "Author": "Webiant team",
   "DisplayOrder": 1,

@@ -1,0 +1,11 @@
+﻿@model IList<Nop.Plugin.Misc.B2BPortal.Models.B2BNotice.PortalNoticeModel>
+
+<div class="b2b-portal-home-notices">
+    @foreach (var notice in Model)
+    {
+        <div class="b2b-portal-notice">
+            <strong>@notice.Title</strong>
+            <p>@notice.Description</p>
+        </div>
+    }   
+</div>

@@ -2,6 +2,8 @@
 using Nop.Core;
 using Nop.Core.Domain.Customers;
 using Nop.Core.Domain.ScheduleTasks;
+using Nop.Plugin.Misc.B2BPortal.Components;
+using Nop.Services.Cms;
 using Nop.Services.Common;
 using Nop.Services.Configuration;
 using Nop.Services.Localization;
@@ -10,11 +12,12 @@ using Nop.Services.ScheduleTasks;
 using Nop.Services.Security;
 using Nop.Services.Stores;
 using Nop.Web.Framework;
+using Nop.Web.Framework.Infrastructure;
 using Nop.Web.Framework.Menu;
 
 namespace Nop.Plugin.Misc.B2BPortal;
 
-public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin
+public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidgetPlugin
 {
     #region Fields
     protected readonly ILocalizationService _localizationService;
@@ -119,7 +122,8 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin
             [$"{prefix}.Notices.List.SearchIsActive.Hint"] = "Search by notice status.",
             [$"{prefix}.Notices.List.SearchIsActive.All"] = "All",
             [$"{prefix}.Notices.List.SearchIsActive.ActiveOnly"] = "Active only",
-            [$"{prefix}.Notices.List.SearchIsActive.InactiveOnly"] = "Inactive only"
+            [$"{prefix}.Notices.List.SearchIsActive.InactiveOnly"] = "Inactive only",
+            [$"{prefix}.Widget.HeaderLink"] = "B2B Portal"
         });
     }
 
@@ -237,5 +241,20 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin
             }
         });
     }
+
+    #region IWidgetPlugin implementation
+    public Task<IList<string>> GetWidgetZonesAsync() 
+    {
+        return Task.FromResult<IList<string>>(new List<string> { PublicWidgetZones.HeaderLinksBefore, PublicWidgetZones.HomepageTop });
+    }
+
+    public Type GetWidgetViewComponent(string widgetZone) 
+    {
+        return typeof(B2BPortalWidgetViewComponent);
+    }
+    public bool HideInWidgetList => false;
+    #endregion
+
+
     #endregion
 }
