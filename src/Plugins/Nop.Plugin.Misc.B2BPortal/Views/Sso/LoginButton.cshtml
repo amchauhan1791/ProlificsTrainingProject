@@ -1,0 +1,10 @@
+﻿@using Nop.Plugin.Misc.B2BPortal
+@model string
+@{
+    Layout = "";
+}
+@* Day 7 - rendered in the "External authentication" block of the login page *@
+<div class="hsop-sso-login-block" style="margin: 10px 0;">
+    <a href="@Url.RouteUrl(B2BPortalDefaults.LoginRouteName, new { returnUrl = Context.Request.Query["ReturnUrl"].ToString() })"
+       class="button-1" style="display: inline-block; padding: 10px 24px; text-decoration: none;">@Model</a>
+</div>

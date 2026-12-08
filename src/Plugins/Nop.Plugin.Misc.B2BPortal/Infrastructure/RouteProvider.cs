@@ -22,6 +22,14 @@ public class RouteProvider : IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.B2BNoticeRouteName,
             pattern: B2BPortalDefaults.B2BNoticeRoutePattern,
             defaults: new { controller = "B2BNoticeAdmin", action = "Index", area = AreaNames.ADMIN });
+
+        endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.LoginRouteName,
+            pattern: "b2b-sso/login",
+            defaults: new { controller = "B2BSso", action = "Login" });
+
+        endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.LoginCallbackRouteName,
+            pattern: "b2b-sso/callback",
+            defaults: new { controller = "B2BSso", action = "LoginCallback" });
     }
 
     public int Priority => 0;

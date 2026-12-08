@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Nop.Plugin.Misc.B2BPortal.Domain;
 using Nop.Plugin.Misc.B2BPortal.Factories;
 using Nop.Plugin.Misc.B2BPortal.Models.B2BNotice;
+using Nop.Plugin.Misc.B2BPortal.Security;
 using Nop.Plugin.Misc.B2BPortal.Services;
 using Nop.Services.Localization;
 using Nop.Services.Messages;
@@ -101,7 +102,7 @@ public class B2BNoticeAdminController : BasePluginController
     /// </summary>
     public virtual async Task<IActionResult> List()
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         //prepare model
@@ -116,7 +117,7 @@ public class B2BNoticeAdminController : BasePluginController
     [HttpPost]
     public virtual async Task<IActionResult> List(B2BNoticeSearchModel searchModel)
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return await AccessDeniedDataTablesJson();
 
         //prepare model
@@ -131,7 +132,7 @@ public class B2BNoticeAdminController : BasePluginController
 
     public virtual async Task<IActionResult> Create()
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         //prepare model
@@ -143,7 +144,7 @@ public class B2BNoticeAdminController : BasePluginController
     [HttpPost, ParameterBasedOnFormName("save-continue", "continueEditing")]
     public virtual async Task<IActionResult> Create(B2BNoticeModel model, bool continueEditing)
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         if (ModelState.IsValid)
@@ -177,7 +178,7 @@ public class B2BNoticeAdminController : BasePluginController
 
     public virtual async Task<IActionResult> Edit(int id)
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         //try to get a notice with the specified id
@@ -194,7 +195,7 @@ public class B2BNoticeAdminController : BasePluginController
     [HttpPost, ParameterBasedOnFormName("save-continue", "continueEditing")]
     public virtual async Task<IActionResult> Edit(B2BNoticeModel model, bool continueEditing)
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         //try to get a notice with the specified id
@@ -230,7 +231,7 @@ public class B2BNoticeAdminController : BasePluginController
     [HttpPost]
     public virtual async Task<IActionResult> Delete(int id)
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         //try to get a notice with the specified id

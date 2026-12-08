@@ -3,9 +3,12 @@ using Nop.Core;
 using Nop.Core.Domain.Customers;
 using Nop.Core.Domain.ScheduleTasks;
 using Nop.Plugin.Misc.B2BPortal.Components;
+using Nop.Plugin.Misc.B2BPortal.Security;
+using Nop.Services.Authentication.External;
 using Nop.Services.Cms;
 using Nop.Services.Common;
 using Nop.Services.Configuration;
+using Nop.Services.Customers;
 using Nop.Services.Localization;
 using Nop.Services.Plugins;
 using Nop.Services.ScheduleTasks;
@@ -17,9 +20,10 @@ using Nop.Web.Framework.Menu;
 
 namespace Nop.Plugin.Misc.B2BPortal;
 
-public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidgetPlugin
+public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidgetPlugin, IExternalAuthenticationMethod
 {
     #region Fields
+    protected readonly ICustomerService _customerService;
     protected readonly ILocalizationService _localizationService;
     protected readonly IPermissionService _permissionService;
     protected readonly IScheduleTaskService _scheduleTaskService;
@@ -28,12 +32,14 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
     #endregion
 
     #region Ctor
-    public B2BPortalPlugin(ILocalizationService localizationService,
+    public B2BPortalPlugin(ICustomerService customerService,
+        ILocalizationService localizationService,
         IPermissionService permissionService,
         IScheduleTaskService scheduleTaskService,
         ISettingService settingService,
         IWebHelper webHelper)
     {
+        _customerService = customerService;
         _localizationService = localizationService;
         _permissionService = permissionService;
         _scheduleTaskService = scheduleTaskService;
@@ -182,6 +188,46 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
             StopOnError = false
         });
     }
+
+    protected virtual async Task InstallCustomPermissionAsync() 
+    {
+        //insert customer permission
+        await _permissionService.InstallPermissionsAsync(new B2BPermissionProvider());
+
+        //insert custom customerRole
+        if (await _customerService.GetCustomerRoleBySystemNameAsync(B2BPortalDefaults.BuyerRole.SystemName) is null)
+        {
+            await _customerService.InsertCustomerRoleAsync(new CustomerRole
+            {
+                Name = B2BPortalDefaults.BuyerRole.Name,
+                SystemName = B2BPortalDefaults.BuyerRole.SystemName,
+                Active = true,
+                IsSystemRole = false
+            });
+        }
+    }
+
+    protected virtual async Task InstallSsoSettingsAsync() 
+    {
+        //SSO defaults point to the public demo identity provider
+        var ssoSettings = await _settingService.LoadSettingAsync<B2BSsoSettings>();
+        if (string.IsNullOrEmpty(ssoSettings.Authority))
+        {
+            var authority = B2BPortalDefaults.DemoAuthority;
+            await _settingService.SaveSettingAsync(new B2BSsoSettings
+            {
+                ButtonText = "Sign in with HSOP SSO",
+                Authority = authority,
+                AuthorizationEndpoint = $"{authority}/connect/authorize",
+                TokenEndpoint = $"{authority}/connect/token",
+                UserInfoEndpoint = $"{authority}/connect/userinfo",
+                ClientId = "interactive.confidential",
+                ClientSecret = "secret",
+                Scopes = "openid profile email",
+                ProvisioningRoleSystemName = B2BPortalDefaults.BuyerRole.SystemName
+            });
+        }
+    }
     #endregion
 
     #region Methods
@@ -204,6 +250,8 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
 
         await AddPluginLocaleResourceAsync();
         await EnsureScheduleTaskAsync();
+        await InstallCustomPermissionAsync();
+        await InstallSsoSettingsAsync();
 
         await base.InstallAsync();
     }
@@ -214,6 +262,10 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
 
         await EnsureScheduleTaskAsync();
 
+        await InstallCustomPermissionAsync();
+
+        await InstallSsoSettingsAsync();
+
         await base.UpdateAsync(currentVersion, targetVersion);
     }
 
@@ -221,6 +273,13 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
     {
         await _settingService.DeleteSettingAsync<B2BPortalSettings>();
         await _localizationService.DeleteLocaleResourcesAsync(B2BPortalDefaults.LocalePrifix);
+
+        //removing the customer permissions we added at installation time
+        await _permissionService.UninstallPermissionsAsync(new B2BPermissionProvider());
+        
+        //removing the custom customer roles
+        var customerRole = await _customerService.GetCustomerRoleBySystemNameAsync(B2BPortalDefaults.BuyerRole.SystemName);
+        await _customerService.DeleteCustomerRoleAsync(customerRole);
 
         //Deleting the custom schedule task
         var task = await _scheduleTaskService.GetTaskByTypeAsync(B2BPortalDefaults.SyncTask.Type);
@@ -298,6 +357,10 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
         return Task.FromResult<IList<string>>(new List<string> { PublicWidgetZones.HeaderLinksBefore, PublicWidgetZones.HomepageTop });
     }
 
+    public Type GetPublicViewComponent()
+    {
+        return typeof(B2BSsoLoginViewComponent);
+    }
     public Type GetWidgetViewComponent(string widgetZone) 
     {
         return typeof(B2BPortalWidgetViewComponent);

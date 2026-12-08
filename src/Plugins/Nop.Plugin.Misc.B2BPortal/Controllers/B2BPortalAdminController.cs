@@ -4,6 +4,7 @@ using Nop.Core;
 using Nop.Plugin.Misc.B2BPortal.Factories;
 using Nop.Plugin.Misc.B2BPortal.Models;
 using Nop.Plugin.Misc.B2BPortal.Models.B2BCustomerAccounts;
+using Nop.Plugin.Misc.B2BPortal.Security;
 using Nop.Plugin.Misc.B2BPortal.Services;
 using Nop.Services.Configuration;
 using Nop.Services.Customers;
@@ -63,7 +64,7 @@ public class B2BPortalAdminController : BasePluginController
     #region Methods
     public async Task<IActionResult> Configure() 
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         var storeScope = await _storeContext.GetActiveStoreScopeConfigurationAsync();
@@ -100,7 +101,7 @@ public class B2BPortalAdminController : BasePluginController
     [HttpPost]
     public async Task<IActionResult> Configure(ConfigurationModel model)
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         if (!ModelState.IsValid)
@@ -134,7 +135,7 @@ public class B2BPortalAdminController : BasePluginController
 
     public async Task<IActionResult> ListAccounts() 
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         //preapre model
@@ -146,7 +147,7 @@ public class B2BPortalAdminController : BasePluginController
     [HttpPost]
     public async Task<IActionResult> ListAccounts(B2BCustomerAccountSearchModel searchModel) 
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         var model = await _accountModelFactory.PrepareB2BCustomerAccountListModelAsync(searchModel);
@@ -157,7 +158,7 @@ public class B2BPortalAdminController : BasePluginController
     [HttpPost]
     public virtual async Task<IActionResult> SyncNow()
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManagePlugins))
+        if (!await _permissionService.AuthorizeAsync(B2BPermissionProvider.ManageB2BPortal))
             return AccessDeniedView();
 
         var (created, updated) = await _accountSyncService.SyncAsync();

@@ -58,4 +58,25 @@ public static class B2BPortalDefaults
     /// Day 6 - Short-term (per request) cache key of a customer's contract prices: {0} = customer id, {1} = store id
     /// </summary>
     public static CacheKey ContractPricesByCustomerCacheKey => new("Nop.plugins.b2bportal.contractprices.{0}-{1}");
+
+    public static string PermissionName = "Admin area. PLugins. Manage B2B Portal";
+    public static string PermissionSystemName = "ManageB2BPortal";
+    public static string PermissionCategory = "Plugin";
+
+    public static (string Name, string SystemName) BuyerRole => ("HSOP B2B Buyer", "HsopB2BBuyer");
+
+    public static string AuthenticationScheme => "HsopSso";
+
+    public static string CallbackPath => "/signin-hsop-sso";
+
+    public static string ErrorCallbackKey => "hsopsso.errorcallback";
+
+    public static string LoginRouteName => "Plugin.Misc.B2BPortal.Sso.Login";
+
+    public static string LoginCallbackRouteName => "Plugin.Misc.B2BPortal.Sso.LoginCallback";
+
+    /// <summary>
+    /// Public demo identity provider (users alice/alice and bob/bob); replace with the HSOP IdP (e.g. Entra ID)
+    /// </summary>
+    public static string DemoAuthority => "https://demo.duendesoftware.com";
 }
