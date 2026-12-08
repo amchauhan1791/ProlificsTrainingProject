@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Nop.Core.Infrastructure;
 using Nop.Plugin.Misc.B2BPortal.Factories;
 using Nop.Plugin.Misc.B2BPortal.Services;
+using Nop.Services.Catalog;
 
 namespace Nop.Plugin.Misc.B2BPortal.Infrastructure;
 public class NopStartup : INopStartup
@@ -18,10 +19,15 @@ public class NopStartup : INopStartup
         services.AddScoped<IB2BCustomerAccountService, B2BCustomerAccountService>();
         services.AddScoped<IB2BAccountSyncService, B2BAccountSyncService>();
         services.AddScoped<IB2BNoticeService, B2BNoticeService>();
+        services.AddScoped<IB2BContractPriceService, B2BContractPriceService>();
+
+        services.AddScoped<IPriceCalculationService, B2BPriceCalculationService>();
+
 
         //factories registration
         services.AddScoped<IB2BCustomerAccountModelFactory, B2BCustomerAccountModelFactory>();
         services.AddScoped<IB2BNoticeModelFactory, B2BNoticeModelFactory>();
+        services.AddScoped<IB2BContractPriceModelFactory, B2BContractPriceModelFactory>();
     }
 
     /// <summary>

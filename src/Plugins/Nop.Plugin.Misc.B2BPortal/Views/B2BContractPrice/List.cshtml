@@ -1,0 +1,151 @@
+﻿@using Nop.Plugin.Misc.B2BPortal.Models.B2BContractPrice
+@using Nop.Web.Framework.Models.DataTables
+@model B2BContractPriceSearchModel
+
+@{
+    //admin pages of a plugin use the standard admin layout
+    Layout = "_AdminLayout";
+    //page title
+    ViewBag.PageTitle = T("Plugins.Misc.B2BPortal.ContractPrices").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Misc.B2BPortal.Menu.ContractPrices");
+
+    //remembers per admin whether the search panel is collapsed (same as the core list pages)
+    const string hideSearchBlockAttributeName = "B2BContractPricesPage.HideSearchBlock";
+    var hideSearchBlock = await genericAttributeService.GetAttributeAsync<bool>(await workContext.GetCurrentCustomerAsync(), hideSearchBlockAttributeName);
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T("Plugins.Misc.B2BPortal.ContractPrices")
+    </h1>
+    <div class="float-right">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus-square"></i>
+            @T("Admin.Common.AddNew")
+        </a>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                @*search panel: the filters are posted with every grid request (see Filters below)*@
+                <div class="card card-default card-search">
+                    <div class="card-body">
+                        <div class="row search-row @(!hideSearchBlock ? "opened" : "")" data-hideAttribute="@hideSearchBlockAttributeName">
+                            <div class="search-text">@T("Admin.Common.Search")</div>
+                            <div class="icon-search"><i class="fas fa-search" aria-hidden="true"></i></div>
+                            <div class="icon-collapse"><i class="far fa-angle-@(!hideSearchBlock ? "up" : "down")" aria-hidden="true"></i></div>
+                        </div>
+
+                        <div class="search-body @(hideSearchBlock ? "closed" : "")">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="SearchCustomerEmail" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <nop-editor asp-for="SearchCustomerEmail" />
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="SearchProduct" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <nop-editor asp-for="SearchProduct" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group row" @(Model.HideStoresList? Html.Raw("style=\"display:none\"") : null)>
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="SearchStoreId" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <nop-select asp-for="SearchStoreId" asp-items="Model.AvailableStores" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="text-center col-12">
+                                    <button type="button" id="search-contractprices" class="btn btn-primary btn-search">
+                                        <i class="fas fa-search"></i>
+                                        @T("Admin.Common.Search")
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @*grid: the shared admin "Table" partial renders a DataTables grid that POSTs to List(searchModel)*@
+                <div class="card card-default">
+                    <div class="card-body">
+                        @await Html.PartialAsync("Table", new DataTablesModel
+                        {
+                            Name = "b2b-contractprices-grid",
+                            UrlRead = new DataUrl("List", "B2BContractPriceAdmin", null),
+                            SearchButtonId = "search-contractprices",
+                            Length = Model.PageSize,
+                            LengthMenu = Model.AvailablePageSizes,
+                            Filters = new List<FilterParameter>
+                            {
+                                new FilterParameter(nameof(Model.SearchCustomerEmail)),
+                                new FilterParameter(nameof(Model.SearchProduct)),
+                                new FilterParameter(nameof(Model.SearchStoreId))
+                            },
+                            ColumnCollection = new List<ColumnProperty>
+                            {
+                                new ColumnProperty(nameof(B2BContractPriceModel.CustomerEmail))
+                                {
+                                    Title = T("Plugins.Misc.B2BPortal.ContractPrices.Fields.CustomerEmail").Text,
+                                    Render = new RenderLink(new DataUrl("~/Admin/Customer/Edit/", nameof(B2BContractPriceModel.CustomerId)))
+                                },
+                                new ColumnProperty(nameof(B2BContractPriceModel.ProductName))
+                                {
+                                    Title = T("Plugins.Misc.B2BPortal.ContractPrices.Fields.Product").Text,
+                                    Render = new RenderLink(new DataUrl("~/Admin/Product/Edit/", nameof(B2BContractPriceModel.ProductId)))
+                                },
+                                new ColumnProperty(nameof(B2BContractPriceModel.ProductSku))
+                                {
+                                    Title = T("Plugins.Misc.B2BPortal.ContractPrices.Fields.ProductSku").Text,
+                                    Width = "150"
+                                },
+                                new ColumnProperty(nameof(B2BContractPriceModel.StoreName))
+                                {
+                                    Title = T("Plugins.Misc.B2BPortal.ContractPrices.Fields.Store").Text,
+                                    Width = "150",
+                                    Visible = !Model.HideStoresList
+                                },
+                                new ColumnProperty(nameof(B2BContractPriceModel.ProductPrice))
+                                {
+                                    Title = T("Plugins.Misc.B2BPortal.ContractPrices.Fields.ProductPrice").Text,
+                                    Width = "120",
+                                    ClassName = NopColumnClassDefaults.CenterAll
+                                },
+                                new ColumnProperty(nameof(B2BContractPriceModel.Price))
+                                {
+                                    Title = T("Plugins.Misc.B2BPortal.ContractPrices.Fields.Price").Text,
+                                    Width = "120",
+                                    ClassName = NopColumnClassDefaults.CenterAll
+                                },
+                                new ColumnProperty(nameof(B2BContractPriceModel.Id))
+                                {
+                                    Title = T("Admin.Common.Edit").Text,
+                                    Width = "100",
+                                    ClassName = NopColumnClassDefaults.Button,
+                                    Render = new RenderButtonEdit(new DataUrl("Edit"))
+                                }
+                            }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -123,7 +123,47 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
             [$"{prefix}.Notices.List.SearchIsActive.All"] = "All",
             [$"{prefix}.Notices.List.SearchIsActive.ActiveOnly"] = "Active only",
             [$"{prefix}.Notices.List.SearchIsActive.InactiveOnly"] = "Inactive only",
-            [$"{prefix}.Widget.HeaderLink"] = "B2B Portal"
+            [$"{prefix}.Widget.HeaderLink"] = "B2B Portal",
+
+            //Day 6
+            [$"{prefix}.Menu.ContractPrices"] = "Contract prices",
+            [$"{prefix}.ContractPrices"] = "Contract prices",
+            [$"{prefix}.ContractPrices.AddNew"] = "Add contract price",
+            [$"{prefix}.ContractPrices.Empty"] = "No contract prices yet.",
+            [$"{prefix}.ContractPrices.CustomerNotFound"] = "No customer found with this email.",
+            [$"{prefix}.ContractPrices.ProductNotFound"] = "No product found with this SKU.",
+            [$"{prefix}.ContractPrices.PriceNegative"] = "The price cannot be negative.",
+            [$"{prefix}.ContractPrices.Fields.CustomerEmail"] = "Customer email",
+            [$"{prefix}.ContractPrices.Fields.CustomerEmail.Hint"] = "Email of the customer who gets the contract price.",
+            [$"{prefix}.ContractPrices.Fields.ProductSku"] = "Product SKU",
+            [$"{prefix}.ContractPrices.Fields.ProductSku.Hint"] = "SKU of the product.",
+            [$"{prefix}.ContractPrices.Fields.Store"] = "Store",
+            [$"{prefix}.ContractPrices.Fields.Store.Hint"] = "Store where the price applies. All stores, or one store (wins over all stores).",
+            [$"{prefix}.ContractPrices.Fields.Price"] = "Contract price",
+            [$"{prefix}.ContractPrices.Fields.Price.Hint"] = "Final unit price for this customer (tier prices and discounts are not applied on top).",
+            [$"{prefix}.ContractPrices.Fields.ProductPrice"] = "Normal price",
+
+            //Day 6 (1.52) - contract price admin pages in the nopCommerce standard (search panel, grid, create/edit cards).
+            //Existing installs get them from UpdateAsync (plugin.json Version 1.51 -> 1.52)
+            [$"{prefix}.ContractPrices.Edit"] = "Edit contract price",
+            [$"{prefix}.ContractPrices.BackToList"] = "back to contract price list",
+            [$"{prefix}.ContractPrices.Info"] = "Contract price info",
+            [$"{prefix}.ContractPrices.AllStores"] = "All stores",
+            [$"{prefix}.ContractPrices.Added"] = "The new contract price has been added successfully.",
+            [$"{prefix}.ContractPrices.Updated"] = "The contract price has been updated successfully.",
+            [$"{prefix}.ContractPrices.Deleted"] = "The contract price has been deleted successfully.",
+            [$"{prefix}.ContractPrices.Duplicate"] = "This customer already has a contract price for this product in this store.",
+            [$"{prefix}.ContractPrices.Fields.CustomerEmail.Required"] = "Customer email is required.",
+            [$"{prefix}.ContractPrices.Fields.ProductSku.Required"] = "Product SKU is required.",
+            [$"{prefix}.ContractPrices.Fields.Product"] = "Product",
+            [$"{prefix}.ContractPrices.Fields.Product.Hint"] = "Product that has the contract price.",
+            [$"{prefix}.ContractPrices.Fields.ProductPrice.Hint"] = "Normal product price, for comparison.",
+            [$"{prefix}.ContractPrices.List.SearchCustomerEmail"] = "Customer email",
+            [$"{prefix}.ContractPrices.List.SearchCustomerEmail.Hint"] = "Search by customer email (or part of it).",
+            [$"{prefix}.ContractPrices.List.SearchProduct"] = "Product",
+            [$"{prefix}.ContractPrices.List.SearchProduct.Hint"] = "Search by product name or SKU (or part of it).",
+            [$"{prefix}.ContractPrices.List.SearchStore"] = "Store",
+            [$"{prefix}.ContractPrices.List.SearchStore.Hint"] = "Search by store: prices for all stores plus prices of this store."
         });
     }
 
@@ -234,6 +274,16 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
                     Title = await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.Menu.Notices"),
                     ControllerName = "B2BNoticeAdmin",
                     ActionName = "List",
+                    Visible = true,
+                    IconClass = "fa fa-bullhorn",
+                    RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }
+                },
+                new SiteMapNode
+                {
+                    SystemName = $"{B2BPortalDefaults.AdminMenuSystemName}.ContractPrices",
+                    Title = await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.Menu.ContractPrices"),
+                    ControllerName = "B2BContractPriceAdmin",
+                    ActionName = "Index",
                     Visible = true,
                     IconClass = "fa fa-bullhorn",
                     RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }

@@ -53,4 +53,9 @@ public static class B2BPortalDefaults
     public static string NoticesPrefix => "Nop.plugins.b2bportal.notices.";
 
     public static CacheKey NoticesByStoreCacheKey => new("Nop.plugins.b2bportal.notices.bystore.{0}", NoticesPrefix);
+
+    /// <summary>
+    /// Day 6 - Short-term (per request) cache key of a customer's contract prices: {0} = customer id, {1} = store id
+    /// </summary>
+    public static CacheKey ContractPricesByCustomerCacheKey => new("Nop.plugins.b2bportal.contractprices.{0}-{1}");
 }
