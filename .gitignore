@@ -493,3 +493,5 @@ FodyWeavers.xsd
 /src/Presentation/Nop.Web/Plugins/Widgets.What3words/Nop.Web.deps.json
 /src/Presentation/Nop.Web/Plugins/Widgets.What3words/Nop.Web.runtimeconfig.dev.json
 /src/Presentation/Nop.Web/Plugins/Widgets.What3words/Nop.Web.staticwebassets.runtime.json
+*.cshtml
+/src/Presentation/Nop.Web/wwwroot/images/thumbs
