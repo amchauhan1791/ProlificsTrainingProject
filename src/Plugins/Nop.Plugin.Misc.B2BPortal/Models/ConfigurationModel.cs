@@ -32,4 +32,20 @@ public record ConfigurationModel : BaseNopModel
     [NopResourceDisplayName("Plugins.Misc.B2BPortal.Fields.ErpBaseUrl")]
     public string ErpBaseUrl { get; set; }
     public bool ErpBaseUrl_OverrideForStore { get; set; }
+
+    [NopResourceDisplayName("Plugins.Misc.B2BPortal.Fields.ErpTimeoutSeconds")]
+    public int ErpTimeoutSeconds { get; set; }
+    public bool ErpTimeoutSeconds_OverrideForStore { get; set; }
+
+    [NopResourceDisplayName("Plugins.Misc.B2BPortal.Fields.ErpApiKey")]
+    public string ErpApiKey { get; set; }
+    public bool ErpApiKey_OverrideForStore { get; set; }
+
+    [NopResourceDisplayName("Plugins.Misc.B2BPortal.Fields.ErpRetryCount")]
+    public int ErpRetryCount { get; set; }
+    public bool ErpRetryCount_OverrideForStore { get; set; }
+
+    [NopResourceDisplayName("Plugins.Misc.B2BPortal.Fields.WebhookApiKey")]
+    public string WebhookApiKey { get; set; }
+    public bool WebhookApiKey_OverrideForStore { get; set; }
 }

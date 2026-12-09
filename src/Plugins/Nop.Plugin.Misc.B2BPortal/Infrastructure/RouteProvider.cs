@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Routing.Constraints;
 using Nop.Web.Framework;
 using Nop.Web.Framework.Mvc.Routing;
 
@@ -30,6 +32,16 @@ public class RouteProvider : IRouteProvider
         endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.LoginCallbackRouteName,
             pattern: "b2b-sso/callback",
             defaults: new { controller = "B2BSso", action = "LoginCallback" });
+
+        endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.Api.OrderRouteName,
+            pattern: B2BPortalDefaults.Api.OrderRoutePattern,
+            defaults: new { controller = "B2BApi", action = "GetOrder" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint(HttpMethods.Get) });
+
+        endpointRouteBuilder.MapControllerRoute(name: B2BPortalDefaults.Api.OrderStatusRouteName,
+            pattern: B2BPortalDefaults.Api.OrderStatusRoutePattern,
+            defaults: new { controller = "B2BApi", action = "UpdateOrderStatus" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint(HttpMethods.Post) });
     }
 
     public int Priority => 0;

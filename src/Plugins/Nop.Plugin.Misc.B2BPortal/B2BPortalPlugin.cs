@@ -169,24 +169,63 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
             [$"{prefix}.ContractPrices.List.SearchProduct"] = "Product",
             [$"{prefix}.ContractPrices.List.SearchProduct.Hint"] = "Search by product name or SKU (or part of it).",
             [$"{prefix}.ContractPrices.List.SearchStore"] = "Store",
-            [$"{prefix}.ContractPrices.List.SearchStore.Hint"] = "Search by store: prices for all stores plus prices of this store."
+            [$"{prefix}.ContractPrices.List.SearchStore.Hint"] = "Search by store: prices for all stores plus prices of this store.",
+
+            //ERP integration related local resources
+            [$"{prefix}.Fields.ErpBaseUrl.Hint"] = "Base URL of the ERP API, e.g. http://localhost:5050/ (HSOP Mock ERP).",
+            [$"{prefix}.Fields.ErpApiKey"] = "ERP API key",
+            [$"{prefix}.Fields.ErpApiKey.Hint"] = "Sent as the X-Api-Key header on every call to the ERP.",
+            [$"{prefix}.Fields.ErpTimeoutSeconds"] = "ERP timeout (seconds)",
+            [$"{prefix}.Fields.ErpTimeoutSeconds.Hint"] = "An ERP call is given up after this many seconds.",
+            [$"{prefix}.Fields.ErpRetryCount"] = "ERP retries",
+            [$"{prefix}.Fields.ErpRetryCount.Hint"] = "Extra attempts for timeouts and server errors (5xx), with a 1 s, 2 s, 4 s... pause.",
+            [$"{prefix}.Fields.WebhookApiKey"] = "Webhook API key",
+            [$"{prefix}.Fields.WebhookApiKey.Hint"] = "Key the ERP must send (X-Api-Key) when it calls api/b2b/v1/... Empty = the API is switched off.",
+            [$"{prefix}.Erp.Settings"] = "ERP integration (all stores)",
+            [$"{prefix}.Erp.TestConnection"] = "Test ERP connection",
+            [$"{prefix}.Erp.TestOk"] = "The ERP answered: {0}. {1} customer account(s) available.",
+            [$"{prefix}.Erp.TestFailed"] = "The ERP could not be reached: {0}",
+            [$"{prefix}.Accounts.SyncFailed"] = "Sync failed: {0}",
+            [$"{prefix}.Menu.ErpOrders"] = "ERP orders",
+            [$"{prefix}.ErpOrders"] = "ERP orders",
+            [$"{prefix}.ErpOrders.Empty"] = "No orders queued for the ERP yet. Place an order as a B2B customer, or queue an existing order.",
+            [$"{prefix}.ErpOrders.SendNow"] = "Send pending now",
+            [$"{prefix}.ErpOrders.SendResult"] = "Sent: {0}, failed: {1}, waiting for retry: {2}.",
+            [$"{prefix}.ErpOrders.Retry"] = "Retry",
+            [$"{prefix}.ErpOrders.Queue"] = "Queue order",
+            [$"{prefix}.ErpOrders.OrderId"] = "Order id",
+            [$"{prefix}.ErpOrders.OrderNotFound"] = "No order with this id.",
+            [$"{prefix}.ErpOrders.NotB2B"] = "The customer of this order has no active B2B account: nothing to send.",
+            [$"{prefix}.ErpOrders.Fields.Order"] = "Order",
+            [$"{prefix}.ErpOrders.Fields.Export"] = "Export",
+            [$"{prefix}.ErpOrders.Fields.Attempts"] = "Attempts",
+            [$"{prefix}.ErpOrders.Fields.NextAttempt"] = "Next attempt",
+            [$"{prefix}.ErpOrders.Fields.ErpOrderNumber"] = "ERP order",
+            [$"{prefix}.ErpOrders.Fields.ErpStatus"] = "ERP status",
+            [$"{prefix}.ErpOrders.Fields.LastError"] = "Last error",
+            [$"{prefix}.Portal.AvailableCredit"] = "Available credit (live from ERP)",
+            [$"{prefix}.Portal.ErpUnavailable"] = "Not available right now",
+            [$"{prefix}.Portal.ErpOrders"] = "Your orders in the ERP"
         });
     }
 
     protected virtual async Task EnsureScheduleTaskAsync() 
     {
-        if (await _scheduleTaskService.GetTaskByTypeAsync(B2BPortalDefaults.SyncTask.Type) is not null)
-            return;
-
-        await _scheduleTaskService.InsertTaskAsync(new ScheduleTask
+        foreach (var (name, type, seconds) in new[] { B2BPortalDefaults.SyncTask, B2BPortalDefaults.OrderExportTask})
         {
-            Name = B2BPortalDefaults.SyncTask.Name,
-            Type = B2BPortalDefaults.SyncTask.Type,
-            Seconds = B2BPortalDefaults.SyncTask.Seconds,
-            Enabled = true,
-            LastEnabledUtc = DateTime.UtcNow,
-            StopOnError = false
-        });
+            if (await _scheduleTaskService.GetTaskByTypeAsync(type) is not null)
+                continue;
+
+            await _scheduleTaskService.InsertTaskAsync(new ScheduleTask
+            {
+                Name = name,
+                Type = type,
+                Seconds = seconds,
+                Enabled = true,
+                LastEnabledUtc = DateTime.UtcNow,
+                StopOnError = false
+            });
+        }
     }
 
     protected virtual async Task InstallCustomPermissionAsync() 
@@ -245,7 +284,10 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
             PortalTitle = "HSOP B2B Portal",
             AllowCustomerRoleSystemName = NopCustomerDefaults.RegisteredRoleName,
             MinimumOrderAmount = 100,
-            ErpBaseUrl = ""
+            ErpBaseUrl = "http://localhost:5050/",
+            ErpApiKey = "hsop_demo-key",
+            ErpTimeoutSeconds = 10,
+            ErpRetryCount = 2
         });
 
         await AddPluginLocaleResourceAsync();

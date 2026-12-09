@@ -77,6 +77,10 @@ public class B2BPortalAdminController : BasePluginController
             AllowCustomerRoleSystemName = B2BPortalDefaults.ParseRoleSystemNames(settings.AllowCustomerRoleSystemName),
             MinimumOrderAmount = settings.MinimumOrderAmount,
             ErpBaseUrl = settings.ErpBaseUrl,
+            ErpApiKey = settings.ErpApiKey,
+            ErpTimeoutSeconds = settings.ErpTimeoutSeconds,
+            ErpRetryCount = settings.ErpRetryCount,
+            WebhookApiKey = settings.WebhookApiKey,
             ActiveStoreScopeConfiguration = storeScope
         };
 
@@ -93,6 +97,10 @@ public class B2BPortalAdminController : BasePluginController
             model.AllowCustomerRoleSystemName_OverrideForStore = await _settingService.SettingExistsAsync(settings, x => x.AllowCustomerRoleSystemName, storeScope);
             model.MinimumOrderAmount_OverrideForStore = await _settingService.SettingExistsAsync(settings, x => x.MinimumOrderAmount, storeScope);
             model.ErpBaseUrl_OverrideForStore = await _settingService.SettingExistsAsync(settings, x => x.ErpBaseUrl, storeScope);
+            model.ErpApiKey_OverrideForStore = await _settingService.SettingExistsAsync(settings, x => x.ErpApiKey, storeScope);
+            model.ErpTimeoutSeconds_OverrideForStore = await _settingService.SettingExistsAsync(settings, x => x.ErpTimeoutSeconds, storeScope);
+            model.ErpRetryCount_OverrideForStore = await _settingService.SettingExistsAsync(settings, x => x.ErpRetryCount, storeScope);
+            model.WebhookApiKey_OverrideForStore = await _settingService.SettingExistsAsync(settings, x => x.WebhookApiKey, storeScope);
         }
 
         return View("~/Plugins/Misc.B2BPortal/Views/Configure.cshtml", model);
@@ -118,12 +126,20 @@ public class B2BPortalAdminController : BasePluginController
         settings.AllowCustomerRoleSystemName = string.Join(",", model.AllowCustomerRoleSystemName ?? new List<string>());
         settings.MinimumOrderAmount = model.MinimumOrderAmount;
         settings.ErpBaseUrl = model.ErpBaseUrl;
+        settings.ErpApiKey = model.ErpApiKey;
+        settings.ErpTimeoutSeconds = model.ErpTimeoutSeconds;
+        settings.ErpRetryCount = model.ErpRetryCount;
+        settings.WebhookApiKey = model.WebhookApiKey;
 
         await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.Enabled, model.Enabled_OverrideForStore, storeScope, false);
         await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.PortalTitle, model.PortalTitle_OverrideForStore, storeScope, false);
         await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.AllowCustomerRoleSystemName, model.AllowCustomerRoleSystemName_OverrideForStore, storeScope, false);
         await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.MinimumOrderAmount, model.MinimumOrderAmount_OverrideForStore, storeScope, false);
         await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.ErpBaseUrl, model.ErpBaseUrl_OverrideForStore, storeScope, false);
+        await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.ErpApiKey, model.ErpApiKey_OverrideForStore, storeScope, false);
+        await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.ErpTimeoutSeconds, model.ErpTimeoutSeconds_OverrideForStore, storeScope, false);
+        await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.ErpRetryCount, model.ErpRetryCount_OverrideForStore, storeScope, false);
+        await _settingService.SaveSettingOverridablePerStoreAsync(settings, x => x.WebhookApiKey, model.WebhookApiKey_OverrideForStore, storeScope, false);
         //now clear settings cache
 
         await _settingService.ClearCacheAsync();

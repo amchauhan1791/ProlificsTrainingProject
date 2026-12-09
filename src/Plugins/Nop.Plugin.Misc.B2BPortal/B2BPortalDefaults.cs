@@ -50,6 +50,9 @@ public static class B2BPortalDefaults
     public static (string Name, string Type, int Seconds) SyncTask =>
     ("B2B Portal: sync accounts with ERP", "Nop.Plugin.Misc.B2BPortal.Tasks.B2BAccountScheduleTask", 3600);
 
+    public static (string Name, string Type, int Seconds) OrderExportTask =>
+    ("B2B Portal: send order to ERP", "Nop.Plugin.Misc.B2BPortal.Tasks.SendOrdersToErpTask", 60);
+
     public static string NoticesPrefix => "Nop.plugins.b2bportal.notices.";
 
     public static CacheKey NoticesByStoreCacheKey => new("Nop.plugins.b2bportal.notices.bystore.{0}", NoticesPrefix);
@@ -79,4 +82,20 @@ public static class B2BPortalDefaults
     /// Public demo identity provider (users alice/alice and bob/bob); replace with the HSOP IdP (e.g. Entra ID)
     /// </summary>
     public static string DemoAuthority => "https://demo.duendesoftware.com";
+
+    //ERP integrations defaults
+    public static string ApiKeyHeader => "X-Api-Key";
+
+    public static int OrderExportMaxAttempts => 5;
+
+    public static class Api
+    {
+        public static string OrderRouteName => "Plugin.Misc.B2BPortal.Api.Order";
+
+        public static string OrderRoutePattern => "api/b2b/v1/orders/{nopOrderId:int}";
+
+        public static string OrderStatusRouteName => "Plugin.Misc.B2BPortal.Api.OrderStatus";
+
+        public static string OrderStatusRoutePattern => "api/b2b/v1/orders/{nopOrderId:int}/status";
+    }
 }

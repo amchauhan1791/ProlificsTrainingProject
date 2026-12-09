@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Nop.Core.Events;
+﻿using Nop.Core.Events;
 using Nop.Plugin.Misc.B2BPortal.Domain;
 using Nop.Plugin.Misc.B2BPortal.Events;
+using Nop.Plugin.Misc.B2BPortal.Models.ERP;
+using Nop.Plugin.Misc.B2BPortal.Services.ERP;
 using Nop.Services.Customers;
+using Nop.Services.Logging;
 
 namespace Nop.Plugin.Misc.B2BPortal.Services;
 public class B2BAccountSyncService : IB2BAccountSyncService
@@ -15,7 +13,9 @@ public class B2BAccountSyncService : IB2BAccountSyncService
 
     protected readonly IB2BCustomerAccountService _accountService;
     protected readonly ICustomerService _customerService;
+    protected readonly IErpClient _erpClient;
     protected readonly IEventPublisher _eventPublisher;
+    protected readonly ILogger _logger;
 
     #endregion
 
@@ -23,11 +23,15 @@ public class B2BAccountSyncService : IB2BAccountSyncService
 
     public B2BAccountSyncService(IB2BCustomerAccountService accountService,
         ICustomerService customerService,
-        IEventPublisher eventPublisher)
+        IErpClient erpClient,
+        IEventPublisher eventPublisher,
+        ILogger logger)
     {
         _accountService = accountService;
         _customerService = customerService;
+        _erpClient = erpClient;
         _eventPublisher = eventPublisher;
+        _logger = logger;
     }
 
     #endregion
@@ -57,17 +61,38 @@ public class B2BAccountSyncService : IB2BAccountSyncService
             }
         }
 
-        var accounts = await _accountService.GetAllAccountsAsync(activeOnly: true);
-        foreach (var account in accounts)
+        //var accounts = await _accountService.GetAllAccountsAsync(activeOnly: true);
+        var erpCustomers = (await _erpClient.GetCustomersAsync())
+            .Where(erp => !string.IsNullOrEmpty(erp.AccountNumber))
+            .ToDictionary(x => x.AccountNumber, StringComparer.OrdinalIgnoreCase);
+
+        var unknown = new List<string>();
+        foreach (var account in (await _accountService.GetAllAccountsAsync()))
         {
-            account.CreditLimit = B2BPortalDefaults.DefaultCreditLimit + account.CustomerId * 250 + DateTime.UtcNow.Minute * 10;
+            if (!erpCustomers.TryGetValue(account.ERPAccountNumber, out var erpCustomer))
+            {
+                unknown.Add(account.ERPAccountNumber);
+                continue;
+            }
+            //account.CreditLimit = B2BPortalDefaults.DefaultCreditLimit + account.CustomerId * 250 + DateTime.UtcNow.Minute * 10;
+
+            account.CreditLimit = erpCustomer.CreditLimit;
+            account.ISActive = erpCustomer.IsActive;
             account.LastSyncOnUtc = DateTime.UtcNow;
+
             await _accountService.UpdateAccountAsync(account);
             updated++;
         }
+
+        if (unknown.Any())
+            await _logger.WarningAsync($"B2B Portal: { unknown.Count } accounts not found in the ERP: {string.Join(", ", unknown.Take(20))}");
 
         await _eventPublisher.PublishAsync(new B2BAccountSyncedEvent(created, updated));
 
         return (created, updated);
     }
+
+    #region Methods
+    #endregion
+
 }

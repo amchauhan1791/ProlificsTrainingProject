@@ -74,6 +74,49 @@
                                 <span asp-validation-for="ErpBaseUrl"></span>
                             </div>
                         </div>
+
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="ErpApiKey_OverrideForStore" asp-input="ErpApiKey" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="ErpApiKey" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="ErpApiKey" />
+                                <span asp-validation-for="ErpApiKey"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="ErpTimeoutSeconds_OverrideForStore" asp-input="ErpTimeoutSeconds" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="ErpTimeoutSeconds" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="ErpTimeoutSeconds" />
+                                <span asp-validation-for="ErpTimeoutSeconds"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="ErpRetryCount_OverrideForStore" asp-input="ErpRetryCount" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="ErpRetryCount" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="ErpRetryCount" />
+                                <span asp-validation-for="ErpRetryCount"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="WebhookApiKey_OverrideForStore" asp-input="WebhookApiKey" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="WebhookApiKey" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="WebhookApiKey" />
+                                <span asp-validation-for="WebhookApiKey"></span>
+                            </div>
+                        </div>
                         <div class="form-group row">
                             <div class="col-md-9 offset-md-3">
                                 <button type="submit" name="save" class="btn btn-primary">@T("Admin.Common.Save")</button>

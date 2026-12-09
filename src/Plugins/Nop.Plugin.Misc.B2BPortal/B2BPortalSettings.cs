@@ -8,4 +8,8 @@ public class B2BPortalSettings : ISettings
     public string AllowCustomerRoleSystemName { get; set; }
     public decimal MinimumOrderAmount { get; set; }
     public string ErpBaseUrl { get; set; }
+    public int ErpTimeoutSeconds { get; set; }
+    public string ErpApiKey { get; set; }
+    public int ErpRetryCount { get; set; }
+    public string WebhookApiKey { get; set; }
 }

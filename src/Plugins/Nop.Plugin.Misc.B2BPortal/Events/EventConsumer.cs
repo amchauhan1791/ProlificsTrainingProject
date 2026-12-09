@@ -1,4 +1,5 @@
 ﻿using Nop.Core.Domain.Customers;
+using Nop.Core.Domain.Orders;
 using Nop.Core.Events;
 using Nop.Plugin.Misc.B2BPortal.Domain;
 using Nop.Plugin.Misc.B2BPortal.Services;
@@ -9,19 +10,25 @@ namespace Nop.Plugin.Misc.B2BPortal.Events;
 public class EventConsumer : 
     IConsumer<CustomerRegisteredEvent>,
     IConsumer<EntityInsertedEvent<B2BCustomerAccount>>,
-    IConsumer<B2BAccountSyncedEvent>
+    IConsumer<B2BAccountSyncedEvent>,
+    IConsumer<OrderPlacedEvent>
 {
     #region Fields
     protected readonly B2BPortalSettings _b2BPortalSettings;
     protected readonly IB2BCustomerAccountService _accountService;
+    protected readonly IB2BErpOrderExportService _exportService;
     protected readonly ILogger _logger;
     #endregion
 
     #region Ctor
-    public EventConsumer(B2BPortalSettings b2BPortalSettings, IB2BCustomerAccountService accountService, ILogger logger)
+    public EventConsumer(B2BPortalSettings b2BPortalSettings, 
+        IB2BCustomerAccountService accountService,
+        IB2BErpOrderExportService exportService,
+        ILogger logger)
     {
         _b2BPortalSettings = b2BPortalSettings;
         _accountService = accountService;
+        _exportService = exportService;
         _logger = logger;
     }
     #endregion
@@ -55,6 +62,14 @@ public class EventConsumer :
     public async Task HandleEventAsync(B2BAccountSyncedEvent eventMessage)
     {
         await _logger.InformationAsync($"B2B Portal: ERP sync finished. Created: {eventMessage.CreatedCount}, updated: {eventMessage.UpdatedCount}");
+    }
+
+    public async Task HandleEventAsync(OrderPlacedEvent eventMessage)
+    {
+        if (!_b2BPortalSettings.Enabled || eventMessage.Order is null)
+            return;
+
+        await _exportService.QueueOrderAsync(eventMessage.Order);
     }
     #endregion  
 }
