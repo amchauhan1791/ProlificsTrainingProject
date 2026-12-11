@@ -5,6 +5,7 @@ using Nop.Core.Infrastructure;
 using Nop.Plugin.Misc.B2BPortal.Factories;
 using Nop.Plugin.Misc.B2BPortal.Services;
 using Nop.Plugin.Misc.B2BPortal.Services.ERP;
+using Nop.Plugin.Misc.B2BPortal.Services.Search;
 using Nop.Services.Catalog;
 
 namespace Nop.Plugin.Misc.B2BPortal.Infrastructure;
@@ -23,7 +24,8 @@ public class NopStartup : INopStartup
         services.AddScoped<IB2BContractPriceService, B2BContractPriceService>();
         services.AddScoped<IPriceCalculationService, B2BPriceCalculationService>();
         services.AddScoped<IB2BErpOrderExportService, B2BErpOrderExportService>();
-
+        services.AddScoped<IB2BSearchIndexService, B2BSearchIndexService>();
+        services.AddScoped<IB2BSearchService, B2BSearchService>();
 
         //factories registration
         services.AddScoped<IB2BCustomerAccountModelFactory, B2BCustomerAccountModelFactory>();
@@ -32,6 +34,7 @@ public class NopStartup : INopStartup
 
         //httpClient service registration
         services.AddHttpClient<IErpClient, ErpClient>();
+        services.AddHttpClient<IAlgoliaClient, AlgoliaClient>();
     }
 
     /// <summary>

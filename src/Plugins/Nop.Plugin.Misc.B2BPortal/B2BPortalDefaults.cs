@@ -98,4 +98,14 @@ public static class B2BPortalDefaults
 
         public static string OrderStatusRoutePattern => "api/b2b/v1/orders/{nopOrderId:int}/status";
     }
+
+    public static class Search 
+    {
+        public static string DefaultIndexName => "hsop_products_dev";
+        public static string ResultPrefix => "Nop.plugins.b2bportal.search.";
+        public static CacheKey ResultsCacheKey => new("Nop.plugins.b2bportal.search.{0}.{1}.{2}", ResultPrefix) { CacheTime = 1 };
+
+        public static (string Name, string Type, int Seconds) AlgoliaIndexTask =>
+            ("B2B Portal: update search index", "Nop.Plugin.Misc.B2BPortal.Tasks.UpdateSearchIndexTask", 300);
+    }
 }

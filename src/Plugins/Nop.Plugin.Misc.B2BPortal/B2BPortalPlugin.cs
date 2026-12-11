@@ -4,7 +4,9 @@ using Nop.Core.Domain.Customers;
 using Nop.Core.Domain.ScheduleTasks;
 using Nop.Plugin.Misc.B2BPortal.Components;
 using Nop.Plugin.Misc.B2BPortal.Security;
+using Nop.Plugin.Misc.B2BPortal.Services.Search;
 using Nop.Services.Authentication.External;
+using Nop.Services.Catalog;
 using Nop.Services.Cms;
 using Nop.Services.Common;
 using Nop.Services.Configuration;
@@ -20,9 +22,10 @@ using Nop.Web.Framework.Menu;
 
 namespace Nop.Plugin.Misc.B2BPortal;
 
-public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidgetPlugin, IExternalAuthenticationMethod
+public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidgetPlugin, IExternalAuthenticationMethod, ISearchProvider
 {
     #region Fields
+    protected readonly IB2BSearchService _searchService;
     protected readonly ICustomerService _customerService;
     protected readonly ILocalizationService _localizationService;
     protected readonly IPermissionService _permissionService;
@@ -32,13 +35,15 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
     #endregion
 
     #region Ctor
-    public B2BPortalPlugin(ICustomerService customerService,
+    public B2BPortalPlugin(IB2BSearchService searchService,
+        ICustomerService customerService,
         ILocalizationService localizationService,
         IPermissionService permissionService,
         IScheduleTaskService scheduleTaskService,
         ISettingService settingService,
         IWebHelper webHelper)
     {
+        _searchService = searchService;
         _customerService = customerService;
         _localizationService = localizationService;
         _permissionService = permissionService;
@@ -205,13 +210,57 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
             [$"{prefix}.ErpOrders.Fields.LastError"] = "Last error",
             [$"{prefix}.Portal.AvailableCredit"] = "Available credit (live from ERP)",
             [$"{prefix}.Portal.ErpUnavailable"] = "Not available right now",
-            [$"{prefix}.Portal.ErpOrders"] = "Your orders in the ERP"
+            [$"{prefix}.Portal.ErpOrders"] = "Your orders in the ERP",
+
+            //Day 9
+            [$"{prefix}.Menu.Search"] = "Search (Algolia)",
+            [$"{prefix}.Search"] = "Catalog search (Algolia)",
+            [$"{prefix}.Search.Instructions"] = "<p>1. Create a free application at <b>algolia.com</b> and copy the application id, the <b>search-only</b> key and the <b>admin</b> key (Settings &gt; API Keys).<br />2. Enter them below with an index name for this environment and save.<br />3. Click \"Rebuild index\". After that the scheduled task \"B2B Portal: update search index\" sends changed products every 5 minutes.<br />4. Click \"Use as search provider\" (same as Local plugins &gt; Edit &gt; Is enabled). The store search then asks Algolia; if Algolia fails, nopCommerce falls back to its SQL search.</p><p>Every record carries the store ids and customer role ids that may see the product, so results follow store mapping and ACL.</p>",
+            [$"{prefix}.Search.Status"] = "Status",
+            [$"{prefix}.Search.Settings"] = "Algolia settings (all stores)",
+            [$"{prefix}.Search.ActiveProvider"] = "Store search uses Algolia",
+            [$"{prefix}.Search.Active"] = "Active",
+            [$"{prefix}.Search.NotActive"] = "Not active (nopCommerce SQL search)",
+            [$"{prefix}.Search.Activate"] = "Use as search provider",
+            [$"{prefix}.Search.Deactivate"] = "Switch back to the standard search",
+            [$"{prefix}.Search.Activated"] = "Algolia is now the active search provider.",
+            [$"{prefix}.Search.Deactivated"] = "The standard nopCommerce search is active again.",
+            [$"{prefix}.Search.LastIndexed"] = "Last indexed",
+            [$"{prefix}.Search.NeverIndexed"] = "Never",
+            [$"{prefix}.Search.Rebuild"] = "Rebuild index",
+            [$"{prefix}.Search.Rebuilt"] = "Index rebuilt: {0} product(s).",
+            [$"{prefix}.Search.RebuildFailed"] = "Rebuild failed: {0}",
+            [$"{prefix}.Search.Fields.ApplicationId"] = "Application ID",
+            [$"{prefix}.Search.Fields.ApplicationId.Hint"] = "Algolia application id (Settings > API Keys).",
+            [$"{prefix}.Search.Fields.SearchApiKey"] = "Search-only API key",
+            [$"{prefix}.Search.Fields.SearchApiKey.Hint"] = "Used for queries. It can only search, so it is safe in a browser.",
+            [$"{prefix}.Search.Fields.AdminApiKey"] = "Admin API key",
+            [$"{prefix}.Search.Fields.AdminApiKey.Hint"] = "Used for indexing only. Keep it on the server.",
+            [$"{prefix}.Search.Fields.IndexName"] = "Index name",
+            [$"{prefix}.Search.Fields.IndexName.Hint"] = "One index per environment, e.g. hsop_products_dev, hsop_products_prod.",
+            [$"{prefix}.Search.Fields.HostOverride"] = "Host override (testing)",
+            [$"{prefix}.Search.Fields.HostOverride.Hint"] = "Leave empty. Only for a local stub that mimics the Algolia API, e.g. http://localhost:5060",
+            [$"{prefix}.Search.Fields.SearchTimeoutMilliseconds"] = "Search timeout (ms)",
+            [$"{prefix}.Search.Fields.SearchTimeoutMilliseconds.Hint"] = "After this time the search falls back to the standard nopCommerce search.",
+            [$"{prefix}.Search.Fields.MaxHits"] = "Maximum results",
+            [$"{prefix}.Search.Fields.MaxHits.Hint"] = "Product ids returned per search (1-1000).",
+            [$"{prefix}.Search.Test"] = "Test search",
+            [$"{prefix}.Search.Test.Keywords"] = "Keywords",
+            [$"{prefix}.Search.Test.Keywords.Hint"] = "Text to search for.",
+            [$"{prefix}.Search.Test.Store"] = "As store",
+            [$"{prefix}.Search.Test.Store.Hint"] = "Store the shopper is in.",
+            [$"{prefix}.Search.Test.CustomerEmail"] = "As customer (email)",
+            [$"{prefix}.Search.Test.CustomerEmail.Hint"] = "The roles of this customer are used in the filter. Empty = a guest.",
+            [$"{prefix}.Search.Test.Run"] = "Search",
+            [$"{prefix}.Search.Test.Filters"] = "Filter sent to Algolia",
+            [$"{prefix}.Search.Test.NoResults"] = "No products found.",
+            [$"{prefix}.Search.Test.CustomerNotFound"] = "No customer found with this email."
         });
     }
 
     protected virtual async Task EnsureScheduleTaskAsync() 
     {
-        foreach (var (name, type, seconds) in new[] { B2BPortalDefaults.SyncTask, B2BPortalDefaults.OrderExportTask})
+        foreach (var (name, type, seconds) in new[] { B2BPortalDefaults.SyncTask, B2BPortalDefaults.OrderExportTask, B2BPortalDefaults.Search.AlgoliaIndexTask })
         {
             if (await _scheduleTaskService.GetTaskByTypeAsync(type) is not null)
                 continue;
@@ -328,6 +377,11 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
         if (task is not null)
             await _scheduleTaskService.DeleteTaskAsync(task);
 
+        //Deleting the custom schedule task
+        var searchTask = await _scheduleTaskService.GetTaskByTypeAsync(B2BPortalDefaults.Search.AlgoliaIndexTask.Type);
+        if (searchTask is not null)
+            await _scheduleTaskService.DeleteTaskAsync(task);
+
 
         await base.UninstallAsync();
     }
@@ -388,7 +442,17 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
                     Visible = true,
                     IconClass = "fa fa-bullhorn",
                     RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }
-                }
+                },
+                new()
+                {
+                    SystemName = $"{B2BPortalDefaults.AdminMenuSystemName}.Search",
+                    Title = await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.Menu.Search"),
+                    ControllerName = "B2BSearchAdmin",
+                    ActionName = "Configure",
+                    IconClass = "far fa-circle",
+                    Visible = true,
+                    RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }
+                },
             }
         });
     }
@@ -410,6 +474,20 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
     public bool HideInWidgetList => false;
     #endregion
 
+    #endregion
+    #region Search provider (Day 9)
+
+    /// <summary>
+    /// Called by ProductService.SearchProductsAsync when keywords are entered in the public store and this plugin is the
+    /// active search provider (CatalogSettings.ActiveSearchProviderSystemName). Return product ids, best match first:
+    /// with "Position" sorting nopCommerce keeps this order. Store mapping, ACL, published, price and category filters
+    /// are still applied by nopCommerce afterwards. Throwing makes nopCommerce run its own SQL search
+    /// (CatalogSettings.UseStandardSearchWhenSearchProviderThrowsException). Admin searches (showHidden) never come here.
+    /// </summary>
+    public Task<List<int>> SearchProductsAsync(string keywords, bool isLocalized)
+    {
+        return _searchService.SearchForCurrentCustomerAsync(keywords, isLocalized);
+    }
 
     #endregion
 }

@@ -1,8 +1,10 @@
-﻿using Nop.Core.Domain.Customers;
+﻿using Nop.Core.Domain.Catalog;
+using Nop.Core.Domain.Customers;
 using Nop.Core.Domain.Orders;
 using Nop.Core.Events;
 using Nop.Plugin.Misc.B2BPortal.Domain;
 using Nop.Plugin.Misc.B2BPortal.Services;
+using Nop.Plugin.Misc.B2BPortal.Services.Search;
 using Nop.Services.Events;
 using Nop.Services.Logging;
 
@@ -11,21 +13,28 @@ public class EventConsumer :
     IConsumer<CustomerRegisteredEvent>,
     IConsumer<EntityInsertedEvent<B2BCustomerAccount>>,
     IConsumer<B2BAccountSyncedEvent>,
-    IConsumer<OrderPlacedEvent>
+    IConsumer<OrderPlacedEvent>,
+    IConsumer<EntityDeletedEvent<Product>>
 {
     #region Fields
     protected readonly B2BPortalSettings _b2BPortalSettings;
+    protected readonly IAlgoliaClient _algoliaClient;
+    protected readonly IB2BSearchIndexService _searchIndexService;
     protected readonly IB2BCustomerAccountService _accountService;
     protected readonly IB2BErpOrderExportService _exportService;
     protected readonly ILogger _logger;
     #endregion
 
     #region Ctor
-    public EventConsumer(B2BPortalSettings b2BPortalSettings, 
+    public EventConsumer(B2BPortalSettings b2BPortalSettings,
+        IAlgoliaClient algoliaClient,
+        IB2BSearchIndexService searchIndexService,
         IB2BCustomerAccountService accountService,
         IB2BErpOrderExportService exportService,
         ILogger logger)
     {
+        _algoliaClient = algoliaClient;
+        _searchIndexService = searchIndexService;
         _b2BPortalSettings = b2BPortalSettings;
         _accountService = accountService;
         _exportService = exportService;
@@ -70,6 +79,22 @@ public class EventConsumer :
             return;
 
         await _exportService.QueueOrderAsync(eventMessage.Order);
+    }
+
+    public async Task HandleEventAsync(EntityDeletedEvent<Product> eventMessage)
+    {
+        if (!_b2BPortalSettings.Enabled && !_algoliaClient.IsConfigured)
+            return;
+
+        try
+        {
+            await _searchIndexService.DeleteProductsAsync(new List<int> { eventMessage.Entity.Id });
+        }
+        catch (Exception ex)
+        {
+            //never break the admin's delete because the search service is down; the next incremental run removes it anyway
+            await _logger.WarningAsync($"B2B Portal search: could not remove product {eventMessage.Entity.Id} from the index", ex);
+        }
     }
     #endregion  
 }
