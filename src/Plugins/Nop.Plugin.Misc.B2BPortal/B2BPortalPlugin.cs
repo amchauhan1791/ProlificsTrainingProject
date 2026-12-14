@@ -254,7 +254,21 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
             [$"{prefix}.Search.Test.Run"] = "Search",
             [$"{prefix}.Search.Test.Filters"] = "Filter sent to Algolia",
             [$"{prefix}.Search.Test.NoResults"] = "No products found.",
-            [$"{prefix}.Search.Test.CustomerNotFound"] = "No customer found with this email."
+            [$"{prefix}.Search.Test.CustomerNotFound"] = "No customer found with this email.",
+
+            //Day 10
+            [$"{prefix}.Menu.Diagnostics"] = "Diagnostics",
+            [$"{prefix}.Diagnostics"] = "B2B Portal diagnostics",
+            [$"{prefix}.Diagnostics.Instructions"] = "<p>Health checks of the B2B Portal: settings, scheduled tasks, the ERP outbox and the log of the last 24 hours. Every warning or error says where to look next. The page only reads data; the buttons are the only actions.</p>",
+            [$"{prefix}.Diagnostics.Summary"] = "{0} error(s), {1} warning(s). Checked on {2}.",
+            [$"{prefix}.Diagnostics.Refresh"] = "Run checks",
+            [$"{prefix}.Diagnostics.TestConnections"] = "Test connections",
+            [$"{prefix}.Diagnostics.ConnectionsNotTested"] = "ERP and Algolia were not called. Click \"Test connections\" to call them from this server.",
+            [$"{prefix}.Diagnostics.ClearCache"] = "Clear plugin cache",
+            [$"{prefix}.Diagnostics.CacheCleared"] = "The plugin cache was cleared on this server.",
+            [$"{prefix}.Diagnostics.Repair"] = "Repair",
+            [$"{prefix}.Diagnostics.TaskRepaired"] = "The task run times were reset. The task runs on its next trigger (or use Run now in System > Schedule tasks).",
+            [$"{prefix}.Diagnostics.TaskNotFound"] = "Only the B2B Portal tasks can be repaired here."
         });
     }
 
@@ -450,6 +464,16 @@ public class B2BPortalPlugin : BasePlugin, IMiscPlugin, IAdminMenuPlugin, IWidge
                     ControllerName = "B2BSearchAdmin",
                     ActionName = "Configure",
                     IconClass = "far fa-circle",
+                    Visible = true,
+                    RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }
+                },
+                new()
+                {
+                    SystemName = $"{B2BPortalDefaults.AdminMenuSystemName}.Diagnostics",
+                    Title = await _localizationService.GetResourceAsync($"{B2BPortalDefaults.LocalePrifix}.Menu.Diagnostics"),
+                    ControllerName = "B2BDiagnosticsAdmin",
+                    ActionName = "Index",
+                    IconClass = "fas fa-stethoscope",
                     Visible = true,
                     RouteValues = new RouteValueDictionary { { "area", AreaNames.ADMIN } }
                 },
