@@ -27,7 +27,7 @@ public class ErpClient : IErpClient
         if (Uri.TryCreate(b2bPortalSetting.ErpBaseUrl?.TrimEnd('/') + "/", UriKind.Absolute, out var baseAddress))
             _httpClient.BaseAddress = baseAddress;
         _httpClient.Timeout = TimeSpan.FromSeconds(b2bPortalSetting.ErpTimeoutSeconds > 0 ? b2bPortalSetting.ErpTimeoutSeconds : 10);
-        _httpClient.DefaultRequestHeaders.Add(B2BPortalDefaults.ApiKeyHeader, b2bPortalSetting.ErpApiKey ?? string.Empty);
+        _httpClient.DefaultRequestHeaders.Add(B2BPortalDefaults.ApiKeyHeader, b2bPortalSetting.WebhookApiKey ?? string.Empty);
     }
     #endregion
 

@@ -1,0 +1,89 @@
+@model Nop.Plugin.Misc.B2BPortal.Models.DiagnosticsModel
+@using Nop.Plugin.Misc.B2BPortal.Services.Diagnostics
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = T("Plugins.Misc.B2BPortal.Diagnostics").Text;
+    NopHtml.SetActiveMenuItemSystemName("Misc.B2BPortal.Menu.Diagnostics");
+
+    string BadgeClass(DiagnosticStatus status) => status switch
+    {
+        DiagnosticStatus.Ok => "badge-success",
+        DiagnosticStatus.Warning => "badge-warning",
+        DiagnosticStatus.Error => "badge-danger",
+        _ => "badge-info"
+    };
+}
+
+<form asp-controller="B2BDiagnosticsAdmin" asp-action="Index" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">@T("Plugins.Misc.B2BPortal.Diagnostics")</h1>
+        <div class="float-right">
+            <a asp-action="Index" class="btn btn-primary">
+                <i class="fas fa-sync-alt"></i> @T("Plugins.Misc.B2BPortal.Diagnostics.Refresh")
+            </a>
+            <button type="submit" name="connections" class="btn btn-info">
+                <i class="fas fa-plug"></i> @T("Plugins.Misc.B2BPortal.Diagnostics.TestConnections")
+            </button>
+            <button type="submit" name="clearcache" class="btn btn-warning">
+                <i class="fas fa-broom"></i> @T("Plugins.Misc.B2BPortal.Diagnostics.ClearCache")
+            </button>
+        </div>
+    </div>
+    <section class="content">
+        <div class="container-fluid">
+            <div class="cards-group">
+                <div class="card card-default">
+                    <div class="card-body">
+                        @Html.Raw(T("Plugins.Misc.B2BPortal.Diagnostics.Instructions").Text)
+                        <p class="mb-0">
+                            @T("Plugins.Misc.B2BPortal.Diagnostics.Summary", Model.ErrorCount, Model.WarningCount, Model.CheckedOn)
+                        </p>
+                    </div>
+                </div>
+
+                @foreach (var group in Model.Checks.GroupBy(c => c.Area))
+                {
+                    <div class="card card-default">
+                        <div class="card-header">@group.Key</div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    @foreach (var check in group)
+                                    {
+                                        <tr>
+                                            <td style="width: 110px"><span class="badge @BadgeClass(check.Status)">@check.Status</span></td>
+                                            <td style="width: 220px"><strong>@check.Name</strong></td>
+                                            <td>
+                                                @check.Message
+                                                @if (!string.IsNullOrEmpty(check.Hint))
+                                                {
+                                                    <div class="text-muted small">@check.Hint</div>
+                                                }
+                                            </td>
+                                            <td style="width: 120px" class="text-right">
+                                                @if (!string.IsNullOrEmpty(check.RepairTaskType))
+                                                {
+                                                    <button type="submit" name="repairtask" value="@check.RepairTaskType" class="btn btn-default btn-sm">
+                                                        <i class="fas fa-wrench"></i> @T("Plugins.Misc.B2BPortal.Diagnostics.Repair")
+                                                    </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+                @if (!Model.ConnectionsTested)
+                {
+                    <div class="card card-default">
+                        <div class="card-body text-muted">@T("Plugins.Misc.B2BPortal.Diagnostics.ConnectionsNotTested")</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</form>

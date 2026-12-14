@@ -8,9 +8,10 @@ using Microsoft.AspNetCore.Mvc;
 using Nop.Plugin.Misc.B2BPortal.Domain;
 using Nop.Plugin.Misc.B2BPortal.Models.ERP;
 using Nop.Plugin.Misc.B2BPortal.Services;
+using Nop.Web.Framework.Controllers;
 
 namespace Nop.Plugin.Misc.B2BPortal.Controllers;
-public class B2BApiController : ControllerBase
+public class B2BApiController : BasePluginController
 {
     #region Fields
 

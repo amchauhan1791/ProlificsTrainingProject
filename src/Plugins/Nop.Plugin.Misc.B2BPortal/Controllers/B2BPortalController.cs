@@ -63,7 +63,7 @@ public class B2BPortalController : BasePluginController
 
         var model = await _b2bAccountService.GetAccountSummaryAsync(customer);
 
-        return View("~/Plugins/Misc.B2BPortal/Views/Index.cshtml", model);
+        return View("~/Plugins/Misc.B2BPortal/Index.cshtml", model);
     }
 
     #endregion

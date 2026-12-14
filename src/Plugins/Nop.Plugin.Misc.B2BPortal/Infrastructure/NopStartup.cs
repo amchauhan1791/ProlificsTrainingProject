@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Nop.Core.Infrastructure;
 using Nop.Plugin.Misc.B2BPortal.Factories;
 using Nop.Plugin.Misc.B2BPortal.Services;
+using Nop.Plugin.Misc.B2BPortal.Services.Diagnostics;
 using Nop.Plugin.Misc.B2BPortal.Services.ERP;
 using Nop.Plugin.Misc.B2BPortal.Services.Search;
 using Nop.Services.Catalog;
@@ -17,7 +18,6 @@ public class NopStartup : INopStartup
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
         //scoped = one instance per HTTP request (same as most nopCommerce services)
-        services.AddScoped<IB2BAccountService, B2BAccountService>();
         services.AddScoped<IB2BCustomerAccountService, B2BCustomerAccountService>();
         services.AddScoped<IB2BAccountSyncService, B2BAccountSyncService>();
         services.AddScoped<IB2BNoticeService, B2BNoticeService>();
@@ -26,6 +26,9 @@ public class NopStartup : INopStartup
         services.AddScoped<IB2BErpOrderExportService, B2BErpOrderExportService>();
         services.AddScoped<IB2BSearchIndexService, B2BSearchIndexService>();
         services.AddScoped<IB2BSearchService, B2BSearchService>();
+
+        //Day 10: health checks for the Diagnostics page
+        services.AddScoped<IB2BDiagnosticsService, B2BDiagnosticsService>();
 
         //factories registration
         services.AddScoped<IB2BCustomerAccountModelFactory, B2BCustomerAccountModelFactory>();

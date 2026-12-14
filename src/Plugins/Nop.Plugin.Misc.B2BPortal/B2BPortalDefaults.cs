@@ -108,4 +108,25 @@ public static class B2BPortalDefaults
         public static (string Name, string Type, int Seconds) AlgoliaIndexTask =>
             ("B2B Portal: update search index", "Nop.Plugin.Misc.B2BPortal.Tasks.UpdateSearchIndexTask", 300);
     }
+
+    /// <summary>
+    /// Day 10 - Diagnostics (troubleshooting) constants
+    /// </summary>
+    public static class Diagnostics
+    {
+        /// <summary>
+        /// The plugin's scheduled tasks, checked on the Diagnostics page
+        /// </summary>
+        public static (string Name, string Type, int Seconds)[] Tasks => new[] { SyncTask, OrderExportTask, Search.AlgoliaIndexTask };
+
+        /// <summary>
+        /// Every log message of the plugin starts with this text, so System > Log can filter on it
+        /// </summary>
+        public static string LogPrefix => "B2B Portal";
+
+        /// <summary>
+        /// Common start of all plugin cache keys in the static cache (notices, contract prices, search results)
+        /// </summary>
+        public static string CachePrefix => "Nop.plugins.b2bportal.";
+    }
 }

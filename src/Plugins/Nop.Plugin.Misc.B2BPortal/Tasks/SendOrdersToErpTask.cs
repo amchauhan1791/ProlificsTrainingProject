@@ -1,7 +1,7 @@
 ﻿using Nop.Plugin.Misc.B2BPortal.Services;
 using Nop.Services.ScheduleTasks;
 
-namespace Nop.Plugin.Misc.B2BPortal.Tasks;
+namespace Nop.Plugin.Misc.B2BPortal.Tasks.Erp;
 public class SendOrdersToErpTask : IScheduleTask
 {
     #region Fields
